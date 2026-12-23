@@ -8,7 +8,7 @@ export interface UseCurriculumResult {
   retry: () => void;
 }
 
-const CURRICULUM_PATH = `${import.meta.env.BASE_URL}assets/aistudio/inchogemini-code-1797956690478_7b1214ed.json`;
+const CURRICULUM_PATH = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/assets/aistudio/inchogemini-code-1797956690478_7b1214ed.json`;
 
 function isValidCurriculum(payload: unknown): payload is CurriculumData {
   if (!payload || typeof payload !== 'object') return false;

@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/learn-coordination-chem',
+    base: '/learn-coordination-chem/',
     plugins: [
       react(),
       tailwindcss(),
