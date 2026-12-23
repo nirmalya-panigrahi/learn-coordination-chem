@@ -34,6 +34,10 @@ describe('App integration flows', () => {
       expect(screen.getByRole('heading', {name: /High-Spin vs\. Low-Spin Crossover/i})).toBeInTheDocument();
     });
 
+    expect(vi.mocked(fetch).mock.calls[0][0]).toMatch(
+      /\/assets\/aistudio\/inchogemini-code-1797956690478_7b1214ed\.json$/
+    );
+
     // Switch slider to strong field and verify Low-Spin transition
     const slider = screen.getByLabelText(/Ligand Field Splitting/i);
     fireEvent.change(slider, {target: {value: '35000'}});
@@ -73,6 +77,7 @@ describe('App integration flows', () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({ok: false, status: 500})
+      .mockResolvedValueOnce({ok: false, status: 500})
       .mockResolvedValueOnce({ok: true, json: async () => REAL_JSON});
     vi.stubGlobal('fetch', fetchMock);
 
@@ -85,7 +90,7 @@ describe('App integration flows', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', {name: /High-Spin vs\. Low-Spin Crossover/i})).toBeInTheDocument();
     });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it('rejects malformed JSON payload cleanly (Red Pill)', async () => {

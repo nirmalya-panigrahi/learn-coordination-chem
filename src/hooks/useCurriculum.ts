@@ -8,7 +8,10 @@ export interface UseCurriculumResult {
   retry: () => void;
 }
 
-const CURRICULUM_PATH = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/assets/aistudio/inchogemini-code-1797956690478_7b1214ed.json`;
+const ASSET_FILE = 'assets/aistudio/inchogemini-code-1797956690478_7b1214ed.json';
+const CURRICULUM_PATH = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${ASSET_FILE}`;
+const FALLBACK_CURRICULUM_PATH =
+  `https://raw.githubusercontent.com/nirmalya-panigrahi/learn-coordination-chem/main/public/${ASSET_FILE}`;
 
 function isValidCurriculum(payload: unknown): payload is CurriculumData {
   if (!payload || typeof payload !== 'object') return false;
@@ -42,11 +45,30 @@ export function useCurriculum(): UseCurriculumResult {
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch(CURRICULUM_PATH, {signal: controller.signal});
-        if (!response.ok) {
-          throw new Error(`Could not load curriculum data (HTTP ${response.status}).`);
+        let response: Response | null = null;
+        let json: unknown = null;
+        let httpStatus: number | null = null;
+
+        for (const path of [CURRICULUM_PATH, FALLBACK_CURRICULUM_PATH]) {
+          try {
+            response = await fetch(path, {signal: controller.signal});
+            httpStatus = response.status;
+            if (response.ok) {
+              json = await response.json();
+              break;
+            }
+          } catch (err) {
+            if ((err as Error).name === 'AbortError') throw err;
+          }
         }
-        const json: unknown = await response.json();
+
+        if (!response?.ok || json === null) {
+          throw new Error(
+            httpStatus
+              ? `Could not load curriculum data (HTTP ${httpStatus}).`
+              : 'Could not load curriculum data.'
+          );
+        }
         if (!isValidCurriculum(json)) {
           throw new Error('The curriculum JSON file is missing required sections.');
         }
