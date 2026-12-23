@@ -1,0 +1,293 @@
+{
+  "app_id": "icho_coord_chem_canvas_v1",
+  "target_level": "IChO",
+  "excluded_drills": [
+    "coordination_number_counting",
+    "basic_vsepr_naming",
+    "trivial_oxidation_state_arithmetic"
+  ],
+  "unified_canvas_state": {
+    "geometry_basis": ["Oh", "Td", "D4h", "D3h", "C4v"],
+    "electronic_coordinates": ["d_count", "Delta_o_over_B", "Racah_B", "Racah_C", "beta_nephelauxetic"],
+    "vibronic_coordinates": ["Q_theta", "Q_epsilon", "vibronic_coupling_k"],
+    "reaction_coordinates": ["xi_leaving_bond", "xi_entering_bond", "inner_sphere_bridge_flag"]
+  },
+  "sections": [
+    {
+      "id": "sec_lft_geometry",
+      "title": "Ligand-Field Splitting & Spin-Crossover Boundaries",
+      "canvas_mode": "polyhedral_lft_split",
+      "lemmas": [
+        {
+          "id": "lft_cfse_crossover",
+          "title": "Strong-Field vs Weak-Field Crossover & Pairing Invariants",
+          "statement": "For d4 through d7 configurations in Oh fields, the ground-state multiplicity switches from high-spin to low-spin when Delta_o exceeds the effective mean spin-pairing energy Pi_eff (combining Racah B and C terms), altering both LFSE and magnetic susceptibility.",
+          "key_invariants": [
+            "Total d-electron count n = n(t2g) + n(eg) is conserved.",
+            "Total spin projection S is quantized; spin-allowed transitions obey Delta_S = 0.",
+            "LFSE(Oh) = 0.4 * n(eg) * Delta_o - 0.6 * n(t2g) * Delta_o (relative to barycenter)."
+          ],
+          "degenerate_and_boundary_limits": [
+            "d0 and d10 closed shells: zero LFSE and zero d-d transitions regardless of Delta_o.",
+            "d8 Oh: no high-spin/low-spin crossover exists in strict Oh symmetry (always t2g^6 eg^2); crossover requires distortion toward D4h.",
+            "Exact crossover point Delta_o = Pi_eff: near-degenerate spin states with thermal Boltzmann population and spin-crossover hysteresis."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "delta_o_slider",
+              "label": "Ligand Field Splitting (Delta_o)",
+              "range": [0, 40000],
+              "unit": "cm^-1",
+              "coupled_visuals": ["3d_orbital_lobes", "energy_level_diagram", "mu_eff_gauge"]
+            },
+            {
+              "control_id": "pairing_energy_slider",
+              "label": "Mean Pairing Energy (Pi_eff)",
+              "range": [8000, 32000],
+              "unit": "cm^-1",
+              "coupled_visuals": ["electron_occupancy_bars", "crossover_phase_marker"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Predicting spin-only magnetic moments of Co(III) vs Fe(II) complexes across halide and cyanide series.",
+            "Back-calculating Delta_o from thermodynamic spin-crossover temperatures in Fe(II) spin-state switches."
+          ],
+          "common_pitfalls": [
+            "Applying the Spectrochemical Series blindly without checking metal oxidation state (3d vs 4d/5d, where Delta increases ~30-50% per row).",
+            "Forgetting that d5 low-spin vs high-spin differs by two paired pairs (4*Pi vs 2*Pi in simplified counting)."
+          ]
+        },
+        {
+          "id": "lft_tetrahedral_ratio",
+          "title": "Tetrahedral-to-Octahedral Splitting & Inversion Symmetry Loss",
+          "statement": "In an ideal Td complex with identical ligands and bond lengths, Delta_t is approximately (4/9) * Delta_o because four ligands project less directly onto the d orbitals and lack an inversion center (i), relaxing the Laporte parity selection rule via p-d mixing.",
+          "key_invariants": [
+            "Barycenter conservation holds in both Oh and Td.",
+            "Parity label g/u is absent in Td; T2 orbitals mix with p symmetry to permit electric-dipole intensity."
+          ],
+          "degenerate_and_boundary_limits": [
+            "d0/d10: no d-d band; LMCT/MLCT dominates.",
+            "Flattening Td -> D2d -> D4h: restores center of inversion at D4h and re-suppresses pure d-d oscillator strength."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "tetra_angle_morph",
+              "label": "Ligand Angle Morph (109.5 deg Td to 90 deg D4h)",
+              "range": [90, 120],
+              "unit": "deg",
+              "coupled_visuals": ["3d_polyhedron", "orbital_splitting_fan", "molar_absorptivity_peak"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Distinguishing [CoCl4]^2- (intense blue, Td) from [Co(H2O)6]^2+ (pale pink, Oh) using epsilon values.",
+            "Explaining why tetrahedral complexes rarely adopt low-spin configurations."
+          ],
+          "common_pitfalls": [
+            "Assuming (4/9) * Delta_o holds when M-L bond lengths contract in Td relative to Oh.",
+            "Claiming Td complexes are strictly spin-forbidden from absorbing visible light."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_spectra_racah",
+      "title": "Electronic Spectra, Tanabe-Sugano Diagrams & Nephelauxetic Shifts",
+      "canvas_mode": "ts_diagram_and_spectrum",
+      "lemmas": [
+        {
+          "id": "ts_term_correlation",
+          "title": "Free-Ion Term Splitting & Tanabe-Sugano Trajectory Tracking",
+          "statement": "Interelectronic repulsion splits d^n configurations into free-ion terms (2S+1)L; coordination projects those terms onto Mulliken representations, and non-crossing rules force same-symmetry excited terms to curve along E/B versus Delta_o/B.",
+          "key_invariants": [
+            "Total microstate count C(10, n) is invariant across free-ion and crystal-field limits.",
+            "Spin multiplicity (2S+1) is preserved along correlation lines except at vertical crossover lines.",
+            "Non-crossing rule applies to states of identical symmetry label (2S+1)Gamma."
+          ],
+          "degenerate_and_boundary_limits": [
+            "d1 and d9 weak-field limit: single spin-allowed band (2T2g <- 2Eg or 2Eg <- 2T2g); no Racah B curvature.",
+            "d8 Oh: three spin-allowed bands (nu1, nu2, nu3) with fixed nu2/nu1 ratio bounds used to extract B and Delta_o.",
+            "Strong-field crossover vertical line (d4-d7): discontinuous ground-term jump."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "delta_over_b_slider",
+              "label": "Reduced Field (Delta_o / B)",
+              "range": [0, 50],
+              "unit": "dimensionless",
+              "coupled_visuals": ["ts_diagram_cursor", "uv_vis_spectrum_trace"]
+            },
+            {
+              "control_id": "d_electron_selector",
+              "label": "Configuration (d2 to d8)",
+              "range": [2, 8],
+              "unit": "electrons",
+              "coupled_visuals": ["ts_diagram_sheet", "term_assignment_badges"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Extracting Delta_o and Racah B from Ni(II) octahedral absorption maxima in spectroscopic structure elucidation.",
+            "Identifying whether a weak shoulder originates from spin-forbidden quartet/doublet mixing or Jahn-Teller splitting."
+          ],
+          "common_pitfalls": [
+            "Reading d8 transitions as one-electron eg <- t2g promotions and misassigning nu3.",
+            "Ignoring the d^(10-n) hole formalism equivalence for term ordering."
+          ]
+        },
+        {
+          "id": "nephelauxetic_racah_shift",
+          "title": "Nephelauxetic Effect & Covalency-Driven B Reduction",
+          "statement": "Delocalization of metal d electrons onto ligand orbitals expands the effective electron cloud (beta = B_complex / B_free < 1), lowering interelectronic repulsion and shifting both term separations and charge-transfer thresholds.",
+          "key_invariants": [
+            "0 < beta <= 1 for physical metal-ligand covalency.",
+            "Higher oxidation state on the same metal lowers B_free and shifts LMCT to lower energy."
+          ],
+          "degenerate_and_boundary_limits": [
+            "beta -> 1 (ionic limit, e.g., F-): maximum separation between spin-allowed and spin-forbidden bands.",
+            "Small beta (strong pi-donation/back-donation, e.g., CN-, I-): d-d bands compress and overlap with intense CT bands."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "beta_slider",
+              "label": "Nephelauxetic Ratio (beta)",
+              "range": [0.35, 1.0],
+              "unit": "ratio",
+              "coupled_visuals": ["electron_cloud_radius", "ts_energy_scale", "ct_band_edge"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Comparing B values of [Cr(H2O)6]^3+ vs [Cr(CN)6]^3- from electronic spectra.",
+            "Explaining optical electronegativity trends in halide LMCT series (Cl -> Br -> I)."
+          ],
+          "common_pitfalls": [
+            "Confusing a red shift caused by smaller Delta_o with a red shift caused by smaller Racah B."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_jt_vibronic",
+      "title": "Jahn-Teller Distortion Coordinates & Vibronic Traps",
+      "canvas_mode": "mexican_hat_and_geometry",
+      "lemmas": [
+        {
+          "id": "jt_eg_vs_t2g",
+          "title": "Strong eg vs Weak t2g Jahn-Teller Surfaces",
+          "statement": "A nonlinear complex in an electronically degenerate state distorts along active vibrational modes to lift degeneracy; sigma-antibonding eg degeneracy (d9, high-spin d4, low-spin d7 Oh) produces strong static elongation/compression, whereas pi-level t2g degeneracy produces weaker dynamic coupling.",
+          "key_invariants": [
+            "Center-of-mass and total valence electron count are conserved along Q_theta and Q_epsilon.",
+            "Barycenter splitting preservation: axial elongation (+delta_z) and equatorial contraction (-0.5*delta_z) keep mean d-orbital energy fixed."
+          ],
+          "degenerate_and_boundary_limits": [
+            "Non-degenerate A or E-free states (e.g., d3, d8 Oh): no first-order Jahn-Teller distortion.",
+            "Dynamic JT limit (low barrier between three equivalent minima on the Mexican-hat surface): time-averaged isotropic EPR/NMR at room temperature, static splitting at cryogenic T.",
+            "Pseudo-Jahn-Teller limit: second-order vibronic mixing across small HOMO-LUMO gaps (explains T-shaped or bent d10/d0 anomalies)."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "q_theta_slider",
+              "label": "Tetragonal Distortion Coordinate (Q_theta)",
+              "range": [-1.0, 1.0],
+              "unit": "arb",
+              "coupled_visuals": ["axial_equatorial_bonds", "adiabatic_surface_marker", "dz2_dx2y2_split"]
+            },
+            {
+              "control_id": "q_epsilon_slider",
+              "label": "Rhombic Phase Coordinate (Q_epsilon)",
+              "range": [-1.0, 1.0],
+              "unit": "arb",
+              "coupled_visuals": ["mexican_hat_contour", "epr_g_tensor_readout"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Explaining four short + two long Cu-O bonds in [Cu(H2O)6]^2+ and why [Cu(en)2(H2O)2]^2+ favors axial coordination.",
+            "Interpreting temperature-dependent EPR spectra of Cu(II) complexes."
+          ],
+          "common_pitfalls": [
+            "Predicting a strong static Jahn-Teller elongation for high-spin d6 Fe(II) in Oh (t2g^4 eg^2 has only weak t2g degeneracy).",
+            "Assuming JT theorem predicts the sign (elongation vs compression) from first-order symmetry alone."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_mech_rxn",
+      "title": "Substitution, Trans-Effect & Redox Pathways",
+      "canvas_mode": "reaction_coordinate_3d",
+      "lemmas": [
+        {
+          "id": "sq_planar_trans_effect",
+          "title": "Associative Square-Planar Substitution & Trans-Effect Ordering",
+          "statement": "Square-planar d8 complexes (e.g., Pt(II)) substitute via five-coordinate trigonal-bipyramidal intermediates; strong trans-effect ligands stabilize the equatorial plane of the TS (via pi-acceptance or strong sigma-donation), accelerating substitution trans to themselves.",
+          "key_invariants": [
+            "Retention of stereochemistry (cis stays cis, trans stays trans) across two consecutive associative steps.",
+            "Electron count remains 16e -> 18e (intermediate) -> 16e."
+          ],
+          "degenerate_and_boundary_limits": [
+            "Sterically encumbered ortho-substituted ligands: suppress associative attack and shift toward solvento/dissociative-like pathways.",
+            "d0/inert octahedral limits (e.g., Co(III) ammines): dissociative (D or Id) dominates; trans-effect is weak compared to steric/electronic lability."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "trans_ligand_selector",
+              "label": "Trans Ligand (H2O, Cl-, NH3, PR3, CN-/CO)",
+              "range": [0, 4],
+              "unit": "series_index",
+              "coupled_visuals": ["tbp_ts_geometry", "activation_barrier_curve", "bond_length_vectors"]
+            },
+            {
+              "control_id": "reaction_xi_slider",
+              "label": "Reaction Coordinate (xi)",
+              "range": [0, 1],
+              "unit": "progress",
+              "coupled_visuals": ["entering_leaving_trajectories", "d_orbital_occupancy"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Designing selective syntheses of cisplatin vs transplatin using Kurnakov-type or ammonia/chloro sequences.",
+            "Separating ground-state trans-influence (IR nu(Pt-L), NMR J(Pt-P)) from kinetic trans-effect."
+          ],
+          "common_pitfalls": [
+            "Equating thermodynamic trans-influence with kinetic trans-effect when pi-acids dominate TS stabilization."
+          ]
+        },
+        {
+          "id": "lability_vs_inertness_redox",
+          "title": "Lability, Taube Electron Transfer & Reorganization Coupling",
+          "statement": "Kinetic lability reflects activation barrier height (not thermodynamic stability), and redox changes can gate substitution: inner-sphere electron transfer requires a bridging ligand and transient precursor/successor complexes, while outer-sphere rates track Franck-Condon inner/outer reorganization.",
+          "key_invariants": [
+            "Total charge and metal stoichiometry are conserved across precursor -> redox -> successor.",
+            "For outer-sphere cross-reactions, Marcus additivity relates k12 to self-exchange rates k11, k22, and K12 (neglecting work terms)."
+          ],
+          "degenerate_and_boundary_limits": [
+            "d3 Cr(III) and low-spin d6 Co(III): substitutionally inert in ground state; reduction of Co(III) -> high-spin Co(II) triggers rapid ligand release.",
+            "Zero reorganization limit (e.g., [Fe(bpy)3]^2+/3+): fast self-exchange despite minimal bond-length change."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "pathway_toggle",
+              "label": "Electron Transfer Mechanism (0=Outer, 1=Inner)",
+              "range": [0, 1],
+              "unit": "mode",
+              "coupled_visuals": ["bridge_atom_overlay", "parabola_crossing_diagram"]
+            },
+            {
+              "control_id": "bond_stretch_lambda",
+              "label": "Inner-Sphere Bond Stretch (Delta_r)",
+              "range": [0, 0.35],
+              "unit": "angstrom",
+              "coupled_visuals": ["marcus_diabats", "barrier_height_callout"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Predicting [Cr(H2O)5Cl]^2+ transfer in Taube's classic [Co(NH3)5Cl]^2+ + [Cr(H2O)6]^2+ experiment.",
+            "Explaining why [Ru(NH3)6]^2+/3+ exchanges electrons faster than [Co(NH3)6]^2+/3+."
+          ],
+          "common_pitfalls": [
+            "Conflating thermodynamic instability (large log K dissociation) with kinetic lability (small Delta_G^‡).",
+            "Assuming a bridging ligand guarantees inner-sphere transfer if coordination sites are blocked."
+          ]
+        }
+      ]
+    }
+  ]
+}

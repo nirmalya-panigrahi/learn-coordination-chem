@@ -1,0 +1,6 @@
+{
+  "name": "CoordAtlas",
+  "description": "Interactive, math-formatted visual guide to coordination chemistry covering ligand-field splitting, Tanabe-Sugano spectra, Jahn-Teller distortions, and substitution and redox mechanisms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
