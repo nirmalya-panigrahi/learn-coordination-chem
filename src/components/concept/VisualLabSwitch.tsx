@@ -1,5 +1,10 @@
+import {BackbondingLab} from '@/src/components/visuals/BackbondingLab';
+import {ChelateEffectLab} from '@/src/components/visuals/ChelateEffectLab';
+import {ExchangeCouplingLab} from '@/src/components/visuals/ExchangeCouplingLab';
 import {JahnTellerLab} from '@/src/components/visuals/JahnTellerLab';
+import {LinkageCTLab} from '@/src/components/visuals/LinkageCTLab';
 import {NephelauxeticLab} from '@/src/components/visuals/NephelauxeticLab';
+import {OrbitalQuenchingLab} from '@/src/components/visuals/OrbitalQuenchingLab';
 import {SpinCrossoverLab} from '@/src/components/visuals/SpinCrossoverLab';
 import {TanabeSuganoLab} from '@/src/components/visuals/TanabeSuganoLab';
 import {TaubeMarcusLab} from '@/src/components/visuals/TaubeMarcusLab';
@@ -26,6 +31,16 @@ export function VisualLabSwitch({lemmaId}: VisualLabSwitchProps) {
       return <TransEffectLab />;
     case 'lability_vs_inertness_redox':
       return <TaubeMarcusLab />;
+    case 'synergic_pi_backbonding':
+      return <BackbondingLab />;
+    case 'orbital_quenching_soc':
+      return <OrbitalQuenchingLab />;
+    case 'antiferromagnetic_exchange':
+      return <ExchangeCouplingLab />;
+    case 'chelate_macrocyclic_effect':
+      return <ChelateEffectLab />;
+    case 'linkage_and_ct_spectra':
+      return <LinkageCTLab />;
     default:
       return (
         <div className="bg-surface border border-rule rounded-xl p-8 text-center text-sm text-ink-muted">

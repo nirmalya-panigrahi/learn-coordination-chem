@@ -134,7 +134,7 @@ export function TetrahedralMorphLab() {
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
             <span className="font-medium text-ink">Simulated d–d Molar Absorptivity Band</span>
             <span className="font-mono tabular-nums text-cobalt font-semibold">
-              ε_max ≈ {state.epsilonMax} M⁻¹cm⁻¹
+              <MathFormula latex={`\\varepsilon_{\\max} \\approx ${state.epsilonMax}\\;\\mathrm{M^{-1}cm^{-1}}`} />
             </span>
           </div>
           <svg viewBox="0 0 300 124" className="w-full max-w-lg h-auto" aria-label="Molar absorptivity peak responding to inversion symmetry">

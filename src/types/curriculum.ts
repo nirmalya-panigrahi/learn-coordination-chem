@@ -48,6 +48,7 @@ export interface LemmaGuide {
   pageHeadline: string;
   leadEquation: string;
   plainSummary: string;
+  formattedStatement?: string;
   steps: GuideStep[];
   invariantsMath: string[];
   boundaryLimitsMath: string[];

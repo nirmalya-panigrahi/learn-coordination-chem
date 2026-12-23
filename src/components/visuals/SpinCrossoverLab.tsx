@@ -134,14 +134,14 @@ export function SpinCrossoverLab() {
 
           {/* e_g doublet */}
           <text x="195" y={egY - 26} className="fill-slate-800 text-[12px] font-semibold">
-            e_g  (+0.6 Δ₀)
+            e<tspan dy="2.5" fontSize="9">g</tspan><tspan dy="-2.5">  (+0.6 Δ₀)</tspan>
           </text>
-          <OrbitalSlot x={275} y={egY} electrons={egSlots[0]} label="d(x²-y²)" />
+          <OrbitalSlot x={275} y={egY} electrons={egSlots[0]} label="d(x²−y²)" />
           <OrbitalSlot x={355} y={egY} electrons={egSlots[1]} label="d(z²)" />
 
           {/* t_2g triplet */}
           <text x="195" y={t2gY + 52} className="fill-slate-800 text-[12px] font-semibold">
-            t₂g  (−0.4 Δ₀)
+            t<tspan dy="2.5" fontSize="9">2g</tspan><tspan dy="-2.5">  (−0.4 Δ₀)</tspan>
           </text>
           <OrbitalSlot x={235} y={t2gY} electrons={t2gSlots[0]} label="d(xy)" />
           <OrbitalSlot x={315} y={t2gY} electrons={t2gSlots[1]} label="d(xz)" />
@@ -161,7 +161,7 @@ export function SpinCrossoverLab() {
           {/* Right Panel: Spin-Only Magnetic Gauge */}
           <g transform="translate(532, 165)">
             <text x="0" y="-92" textAnchor="middle" className="fill-slate-500 text-[11px] font-medium">
-              Spin Moment μ_so
+              Spin Moment μ<tspan dy="2.5" fontSize="8">so</tspan>
             </text>
             <path d="M -52 10 A 52 52 0 0 1 52 10" fill="none" stroke="#e2e8f0" strokeWidth="10" strokeLinecap="round" />
             {/* Arc progress for mu_so [0 .. 5.92] */}
@@ -184,7 +184,7 @@ export function SpinCrossoverLab() {
               {state.muSpinOnly.toFixed(2)}
             </text>
             <text x="0" y="16" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">
-              μ_B ({state.unpaired} unpaired)
+              μ<tspan dy="2" fontSize="7.5">B</tspan><tspan dy="-2"> ({state.unpaired} unpaired)</tspan>
             </text>
             <text x="0" y="38" textAnchor="middle" className="fill-slate-600 text-[10px]">
               {state.unpaired === 0 ? 'Diamagnetic' : 'Paramagnetic'}
@@ -195,7 +195,9 @@ export function SpinCrossoverLab() {
         {/* Bottom Crossover Phase Bar */}
         <div className="border-t border-rule pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
-            <span className="font-medium text-ink">Crossover Phase Coordinate (Δ₀ vs. Π_eff)</span>
+            <span className="font-medium text-ink">
+              Crossover Phase Coordinate (<MathFormula latex="\Delta_o" /> vs. <MathFormula latex="\Pi_{\mathrm{eff}}" />)
+            </span>
             <span className="font-mono tabular-nums text-ink-muted">
               {state.hasCrossover
                 ? `High-spin Boltzmann pop. (298 K): ${(state.boltzmannHSFraction * 100).toFixed(1)}%`
@@ -208,7 +210,7 @@ export function SpinCrossoverLab() {
               <rect x={piLineX} y="6" width={320 - piLineX} height="12" rx="4" fill="#d1fae5" stroke="#10b981" strokeWidth="1" />
               <line x1={piLineX} y1="0" x2={piLineX} y2="26" stroke="#be123c" strokeWidth="2" strokeDasharray="3 2" />
               <text x={piLineX} y="37" textAnchor="middle" className="fill-rose-700 text-[9px] font-mono font-semibold">
-                Π_eff = {piEff.toLocaleString()}
+                Π<tspan dy="2" fontSize="6.5">eff</tspan><tspan dy="-2"> = {piEff.toLocaleString()}</tspan>
               </text>
               <text x="4" y="2" className="fill-amber-800 text-[9px] font-medium">
                 High-Spin
@@ -305,7 +307,7 @@ export function SpinCrossoverLab() {
           <div className="flex justify-between">
             <span className="text-ink-muted">Electron pairs (<MathFormula latex="p" />)</span>
             <span className="font-mono font-semibold text-ink">
-              {state.pairedPairs} × Π_eff ({state.pairingCostCm1.toLocaleString()} cm⁻¹)
+              {state.pairedPairs} × <MathFormula latex="\Pi_{\mathrm{eff}}" /> ({state.pairingCostCm1.toLocaleString()} cm⁻¹)
             </span>
           </div>
           {state.hasCrossover && (

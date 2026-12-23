@@ -1,33 +1,18 @@
 import {AlertCircle, Loader2, RefreshCw} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {ConceptPage} from '@/src/components/concept/ConceptPage';
-import {TopBar} from '@/src/components/layout/TopBar';
-import {TopicsDrawer} from '@/src/components/layout/TopicsDrawer';
-import {LEMMA_GUIDES} from '@/src/data/lemmaGuides';
+import {Sidebar} from '@/src/components/layout/Sidebar';
 import {useCurriculum} from '@/src/hooks/useCurriculum';
-import type {FlattenedLemmaEntry} from '@/src/types/curriculum';
+import {organizeInSequence} from '@/src/utils/learningSequence';
 
 export default function App() {
   const {data, loading, error, retry} = useCurriculum();
   const [activeLemmaId, setActiveLemmaId] = useState<string>('');
-  const [topicsOpen, setTopicsOpen] = useState<boolean>(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
 
-  const flatEntries: FlattenedLemmaEntry[] = useMemo(() => {
-    if (!data) return [];
-    const list: FlattenedLemmaEntry[] = [];
-    data.sections.forEach((sec, sIdx) => {
-      sec.lemmas.forEach((lemma) => {
-        list.push({
-          index: list.length,
-          sectionId: sec.id,
-          sectionIndex: sIdx,
-          sectionTitle: sec.title,
-          canvasMode: sec.canvas_mode,
-          lemma,
-        });
-      });
-    });
-    return list;
+  const {sections: sequencedSections, flatEntries} = useMemo(() => {
+    if (!data) return {sections: [], flatEntries: []};
+    return organizeInSequence(data);
   }, [data]);
 
   // Synchronize initial active lemma from URL hash or first concept
@@ -53,16 +38,6 @@ export default function App() {
     () => flatEntries.find((e) => e.lemma.id === activeLemmaId) ?? flatEntries[0] ?? null,
     [flatEntries, activeLemmaId]
   );
-
-  const activeSection = useMemo(() => {
-    if (!data || !activeEntry) return null;
-    return data.sections.find((s) => s.id === activeEntry.sectionId) ?? null;
-  }, [data, activeEntry]);
-
-  const handleSelectSection = (sectionId: string) => {
-    const firstInSection = flatEntries.find((e) => e.sectionId === sectionId);
-    if (firstInSection) navigateToLemma(firstInSection.lemma.id);
-  };
 
   if (loading) {
     return (
@@ -93,7 +68,7 @@ export default function App() {
     );
   }
 
-  if (!data || !activeEntry || !activeSection) {
+  if (!data || !activeEntry) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-surface border border-rule rounded-xl p-8 text-center space-y-3">
@@ -108,79 +83,34 @@ export default function App() {
   const nextEntry = activeEntry.index < flatEntries.length - 1 ? flatEntries[activeEntry.index + 1] : null;
 
   return (
-    <div id="top" className="min-h-screen bg-canvas flex flex-col">
-      <TopBar
-        sections={data.sections}
-        activeSectionId={activeSection.id}
-        onSelectSection={handleSelectSection}
-        onOpenTopics={() => setTopicsOpen(true)}
-      />
-
-      {/* Secondary workspace concept tabs (inside the active section) */}
-      <div className="bg-surface-subtle/65 border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto py-2.5">
-          {activeSection.lemmas.length > 1 ? (
-            <div className="inline-flex items-center gap-1 p-1 bg-surface border border-rule rounded-lg" role="tablist" aria-label="Concepts in this section">
-              {activeSection.lemmas.map((lemma) => {
-                const isActive = lemma.id === activeEntry.lemma.id;
-                const tabTitle = LEMMA_GUIDES[lemma.id]?.shortTabTitle ?? lemma.title;
-                return (
-                  <button
-                    key={lemma.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => navigateToLemma(lemma.id)}
-                    className={`px-3.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      isActive
-                        ? 'bg-ink text-white'
-                        : 'text-ink-muted hover:text-ink hover:bg-surface-subtle'
-                    }`}
-                  >
-                    {tabTitle}
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-xs font-medium text-ink-muted py-1.5 whitespace-nowrap">
-              {LEMMA_GUIDES[activeEntry.lemma.id]?.shortTabTitle ?? activeEntry.lemma.title}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Main Single-Concept Learning Page */}
-      <main className="flex-1">
-        <ConceptPage
-          entry={activeEntry}
-          totalPages={flatEntries.length}
-          prevEntry={prevEntry}
-          nextEntry={nextEntry}
-          onNavigate={navigateToLemma}
-        />
-      </main>
-
-      <footer className="border-t border-rule bg-surface mt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-subtle">
-          <span>CoordAtlas · Interactive Coordination Chemistry Reference</span>
-          <button
-            type="button"
-            onClick={() => setTopicsOpen(true)}
-            className="text-ink-muted hover:text-ink underline underline-offset-4 cursor-pointer"
-          >
-            Browse all {flatEntries.length} concept pages
-          </button>
-        </div>
-      </footer>
-
-      <TopicsDrawer
-        open={topicsOpen}
-        sections={data.sections}
+    <div id="top" className="min-h-screen bg-canvas flex flex-col lg:flex-row">
+      <Sidebar
+        sections={sequencedSections}
         activeLemmaId={activeEntry.lemma.id}
+        mobileOpen={mobileNavOpen}
+        onToggleMobile={() => setMobileNavOpen((v) => !v)}
+        onCloseMobile={() => setMobileNavOpen(false)}
         onSelectLemma={navigateToLemma}
-        onClose={() => setTopicsOpen(false)}
       />
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <main className="flex-1">
+          <ConceptPage
+            entry={activeEntry}
+            totalPages={flatEntries.length}
+            prevEntry={prevEntry}
+            nextEntry={nextEntry}
+            onNavigate={navigateToLemma}
+          />
+        </main>
+
+        <footer className="border-t border-rule bg-surface mt-8">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-subtle">
+            <span>CoordAtlas · Interactive Coordination Chemistry Reference</span>
+            <span className="tabular-nums">{sequencedSections.length} parts · {flatEntries.length} concept pages</span>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

@@ -49,7 +49,7 @@ export function JahnTellerLab() {
           {/* Mexican Hat Contour Map */}
           <svg viewBox="0 0 270 260" className="w-full h-auto bg-canvas rounded-lg border border-rule" role="img" aria-label="Mexican-hat adiabatic potential energy contour map">
             <text x="135" y="20" textAnchor="middle" className="fill-slate-600 text-[11px] font-medium">
-              Potential Surface E₋(Q_θ, Q_ε)
+              Potential Surface E<tspan dy="2.5" fontSize="8">−</tspan><tspan dy="-2.5">(Q</tspan><tspan dy="2.5" fontSize="8">θ</tspan><tspan dy="-2.5">, Q</tspan><tspan dy="2.5" fontSize="8">ε</tspan><tspan dy="-2.5">)</tspan>
             </text>
             {/* Concentric contour rings */}
             <circle cx={cx} cy={cy} r="96" fill="#eff6ff" stroke="#cbd5e1" strokeWidth="1" />
@@ -61,9 +61,9 @@ export function JahnTellerLab() {
             {/* Axes */}
             <line x1="25" y1={cy} x2="245" y2={cy} stroke="#64748b" strokeWidth="1" strokeDasharray="3 3" />
             <line x1={cx} y1="30" x2={cx} y2="230" stroke="#64748b" strokeWidth="1" strokeDasharray="3 3" />
-            <text x="242" y={cy - 5} textAnchor="end" className="fill-slate-700 text-[9.5px] font-mono">+Q_θ</text>
-            <text x="28" y={cy - 5} textAnchor="start" className="fill-slate-700 text-[9.5px] font-mono">−Q_θ</text>
-            <text x={cx + 5} y="40" className="fill-slate-700 text-[9.5px] font-mono">+Q_ε</text>
+            <text x="242" y={cy - 5} textAnchor="end" className="fill-slate-700 text-[9.5px] font-mono">+Q<tspan dy="2" fontSize="7">θ</tspan></text>
+            <text x="28" y={cy - 5} textAnchor="start" className="fill-slate-700 text-[9.5px] font-mono">−Q<tspan dy="2" fontSize="7">θ</tspan></text>
+            <text x={cx + 5} y="40" className="fill-slate-700 text-[9.5px] font-mono">+Q<tspan dy="2" fontSize="7">ε</tspan></text>
 
             {/* Three equivalent minima (for strong/weak JT) */}
             {preset.degeneracy !== 'none' &&
@@ -107,10 +107,10 @@ export function JahnTellerLab() {
             <text x="135" y="134" textAnchor="middle" className="fill-white text-[9.5px] font-mono font-semibold">M</text>
 
             <text x="135" y="236" textAnchor="middle" className="fill-rose-700 text-[10px] font-mono font-semibold">
-              r_ax = {state.axialBondRatio.toFixed(2)} r₀  ·  r_eq = {state.eqBondRatio.toFixed(2)} r₀
+              r<tspan dy="2" fontSize="7.5">ax</tspan><tspan dy="-2"> = {state.axialBondRatio.toFixed(2)} r₀  ·  r</tspan><tspan dy="2" fontSize="7.5">eq</tspan><tspan dy="-2"> = {state.eqBondRatio.toFixed(2)} r₀</tspan>
             </text>
             <text x="135" y="250" textAnchor="middle" className="fill-slate-500 text-[9px] font-mono">
-              Mean bond preserved: 2(r_ax) + 4(r_eq) = 6 r₀
+              Mean bond preserved: 2r<tspan dy="1.8" fontSize="6.5">ax</tspan><tspan dy="-1.8"> + 4r</tspan><tspan dy="1.8" fontSize="6.5">eq</tspan><tspan dy="-1.8"> = 6r₀</tspan>
             </text>
           </svg>
         </div>
@@ -119,7 +119,7 @@ export function JahnTellerLab() {
         <div className="border-t border-rule pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
           <svg viewBox="0 0 280 180" className="w-full h-auto" aria-label="e_g orbital splitting into d_z2 and d_x2-y2">
             <text x="140" y="18" textAnchor="middle" className="fill-slate-600 text-[10.5px] font-medium">
-              e_g Sub-Splitting (Barycenter = 0)
+              e<tspan dy="2.2" fontSize="8">g</tspan><tspan dy="-2.2"> Sub-Splitting (Barycenter = 0)</tspan>
             </text>
             <line x1="28" y1="126" x2="252" y2="126" stroke="#cbd5e1" strokeWidth="1.2" strokeDasharray="4 3" />
             <line x1="65" y1={dz2Y} x2="132" y2={dz2Y} stroke="#0369a1" strokeWidth="3" strokeLinecap="round" />

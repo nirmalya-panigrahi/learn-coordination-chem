@@ -71,7 +71,9 @@ export function TaubeMarcusLab() {
             <g>
               {/* Left intact sphere */}
               <circle cx="170" cy="66" r="46" fill="#e0f2fe" stroke="#0369a1" strokeWidth="2" />
-              <text x="170" y="61" textAnchor="middle" className="fill-sky-900 text-[12px] font-mono font-semibold">M_ox</text>
+              <text x="170" y="61" textAnchor="middle" className="fill-sky-900 text-[12px] font-mono font-semibold">
+                M<tspan dy="2.5" fontSize="8.5">ox</tspan>
+              </text>
               <text x="170" y="78" textAnchor="middle" className="fill-sky-700 text-[9px] font-mono">intact sphere</text>
 
               {/* Tunneling gap */}
@@ -81,7 +83,9 @@ export function TaubeMarcusLab() {
 
               {/* Right intact sphere */}
               <circle cx="430" cy="66" r="46" fill="#d1fae5" stroke="#047857" strokeWidth="2" />
-              <text x="430" y="61" textAnchor="middle" className="fill-emerald-900 text-[12px] font-mono font-semibold">M_red</text>
+              <text x="430" y="61" textAnchor="middle" className="fill-emerald-900 text-[12px] font-mono font-semibold">
+                M<tspan dy="2.5" fontSize="8.5">red</tspan>
+              </text>
               <text x="430" y="78" textAnchor="middle" className="fill-emerald-700 text-[9px] font-mono">intact sphere</text>
             </g>
           )}

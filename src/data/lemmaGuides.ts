@@ -1,3 +1,4 @@
+import {LEMMA_GUIDES_V2, SECTION_SHORT_LABELS_V2} from '@/src/data/lemmaGuidesV2';
 import type {LemmaGuide} from '@/src/types/curriculum';
 
 export const SECTION_SHORT_LABELS: Record<string, string> = {
@@ -5,9 +6,10 @@ export const SECTION_SHORT_LABELS: Record<string, string> = {
   sec_spectra_racah: 'Spectra & Racah',
   sec_jt_vibronic: 'Jahn-Teller',
   sec_mech_rxn: 'Mechanisms',
+  ...SECTION_SHORT_LABELS_V2,
 };
 
-export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
+const LEMMA_GUIDES_V1: Record<string, LemmaGuide> = {
   lft_cfse_crossover: {
     shortTabTitle: 'Spin Crossover',
     pageHeadline: 'High-Spin vs. Low-Spin Crossover',
@@ -22,18 +24,18 @@ export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
     ],
     steps: [
       {
-        title: 'Why only d⁴–d⁷ can switch spin states',
+        title: 'Why only $d^4$–$d^7$ can switch spin states',
         explanation:
           'For $d^1, d^2, d^3$, electrons enter the three degenerate $t_{2g}$ orbitals singly regardless of $\\Delta_o$. For $d^8, d^9, d^{10}$, $t_{2g}$ is already completely filled ($t_{2g}^6$), leaving only one way to arrange the remaining electrons in $e_g$. Only $d^4, d^5, d^6, d^7$ have an actual choice between maximizing spin and minimizing orbital energy.',
       },
       {
-        title: 'What the pairing energy Π_eff actually represents',
+        title: 'What the pairing energy $\\Pi_{\\mathrm{eff}}$ actually represents',
         explanation:
           'Pairing two electrons in the same orbital costs two distinct terms: classical Coulomb repulsion ($\\Pi_c$, because two negative charges share one region of space) and lost quantum exchange energy ($\\Pi_e$, because parallel spins stay farther apart automatically). Written in Racah parameters, $\\Pi_{\\mathrm{eff}}$ is a linear combination of $B$ and $C$.',
         formula: 'E_{\\mathrm{total}} = \\mathrm{LFSE}(O_h) + p\\,\\Pi_{\\mathrm{eff}}',
       },
       {
-        title: 'Exact crossover condition Δ_o = Π_eff',
+        title: 'Exact crossover condition $\\Delta_o = \\Pi_{\\mathrm{eff}}$',
         explanation:
           'For $d^4$ and $d^7$, moving from high-spin to low-spin shifts **1 electron** down by $\\Delta_o$ and creates **1 extra pair** ($\\Delta p = +1$). For $d^5$ and $d^6$, it shifts **2 electrons** down by $2\\Delta_o$ and creates **2 extra pairs** ($\\Delta p = +2$). In every case, the two spin states become equal in energy right at $\\Delta_o = \\Pi_{\\mathrm{eff}}$.',
         formula: '\\Delta E_{\\mathrm{LS}-\\mathrm{HS}} = \\Delta p\\,(\\Pi_{\\mathrm{eff}} - \\Delta_o)',
@@ -85,7 +87,7 @@ export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
         formula: '\\Delta_t \\approx \\left(\\frac{4}{6}\\right) \\times \\left(\\frac{2}{3}\\right)\\Delta_o = \\frac{4}{9}\\,\\Delta_o',
       },
       {
-        title: 'Why e and t₂ flip order in Td',
+        title: 'Why $e$ and $t_2$ flip order in $T_d$',
         explanation:
           'The $t_2$ orbitals ($d_{xy}, d_{xz}, d_{yz}$) point toward the **edges** of the cube, closer to the ligands at alternating corners, so they experience stronger repulsion and rise by $+\\frac{2}{5}\\Delta_t$. The $e$ orbitals ($d_{x^2-y^2}, d_{z^2}$) point toward the cube **faces** (farther from ligands), so they drop by $-\\frac{3}{5}\\Delta_t$.',
         formula: '2\\left(-\\frac{3}{5}\\Delta_t\\right) + 3\\left(+\\frac{2}{5}\\Delta_t\\right) = 0',
@@ -96,7 +98,7 @@ export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
           'The electric-dipole operator has odd ($u$) parity. In centrosymmetric $O_h$ complexes, all $d$ orbitals are even ($g$), so $g \\to g$ transitions are Laporte-forbidden ($\\varepsilon \\approx 5\\text{–}30$). In $T_d$, inversion symmetry is missing, so the metal $3d$ orbitals of $t_2$ symmetry **mix slightly with $4p$ orbitals** (also $t_2$ symmetry). That small $p$-character makes the transition partially allowed ($\\varepsilon \\approx 200\\text{–}600$).',
       },
       {
-        title: 'What happens as the angle flattens to 90° (D₄h)',
+        title: 'What happens as the angle flattens to $90^\\circ$ ($D_{4h}$)',
         explanation:
           'Drag the angle slider from $109.5^\\circ$ ($T_d$) down to $90^\\circ$ ($D_{4h}$). The degenerate $e$ pair splits sharply as $d_{x^2-y^2}$ moves directly onto the ligand plane and shoots upward in energy, while $d_{z^2}$ drops. Exactly at $90^\\circ$, the **inversion center $i$ returns**, shutting off $p\\text{–}d$ mixing and suppressing pure $d\\text{–}d$ absorption intensity.',
       },
@@ -138,7 +140,7 @@ export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
           'Different transition metal ions have very different bare-ion repulsions $B$. Dividing both $E$ and $\\Delta_o$ by $B$ makes **one universal chart per $d^n$ configuration** ($d^2$–$d^8$). Because the ground state is pinned along $y = 0$, the vertical height from the x-axis directly gives the transition energy $\\nu / B$ observed in UV-Vis spectroscopy.',
       },
       {
-        title: 'Free-ion splitting at the left edge (Δ_o/B = 0)',
+        title: 'Free-ion splitting at the left edge ($\\Delta_o/B = 0$)',
         explanation:
           'At $\\Delta_o/B = 0$, there are no ligands — only electron-electron repulsion. For $d^8$ ($\\mathrm{Ni^{2+}}$), the free-ion $^3F$ term lies at $E = 0$ and $^3P$ lies exactly $15B$ higher. As ligands approach, $^3F$ splits into $^3A_{2g}, ^3T_{2g}, ^3T_{1g}(F)$, while $^3P$ becomes $^3T_{1g}(P)$ without splitting.',
         formula: 'E(^3P) - E(^3F) = 15B',
@@ -150,7 +152,7 @@ export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
         formula: '\\frac{E\\big({}^3T_{1g}\\big)}{B} = \\frac{15 + 3x \\mp \\sqrt{225 - 18x + x^2}}{2}, \\quad x = \\frac{\\Delta_o}{B}',
       },
       {
-        title: 'Vertical crossover lines in d⁴ through d⁷',
+        title: 'Vertical crossover lines in $d^4$ through $d^7$',
         explanation:
           'Drag the configuration selector to $d^6$ or $d^5$ and sweep $\\Delta_o/B$ past the dashed vertical line. That line marks where a low-spin state drops below the high-spin ground state. Because the baseline re-zeros onto the new ground state, every curve undergoes a sudden kink and slope change.',
       },
@@ -189,7 +191,7 @@ export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
     ],
     steps: [
       {
-        title: 'Why β is always strictly less than 1',
+        title: 'Why $\\beta$ is always strictly less than $1$',
         explanation:
           'In a gas-phase free ion, the $d$ electrons are tightly confined around the positive nucleus, so electron-electron repulsion ($B_{\\mathrm{free}}$) is at its maximum. Bringing ligands in allows orbital overlap and delocalization, letting electrons stay farther apart. Therefore $B_{\\mathrm{complex}} < B_{\\mathrm{free}}$, giving $0 < \\beta \\le 1$.',
         formula: 'B \\propto \\left\\langle \\frac{1}{r_{12}} \\right\\rangle \\;\\downarrow \\quad\\text{as cloud radius } r_{\\mathrm{eff}} \\;\\uparrow',
@@ -242,7 +244,7 @@ export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
     ],
     steps: [
       {
-        title: 'Why e_g degeneracy is far stronger than t₂g',
+        title: 'Why $e_g$ degeneracy is far stronger than $t_{2g}$',
         explanation:
           'The $e_g$ orbitals ($d_{z^2}, d_{x^2-y^2}$) point **directly** at the six ligands along the Cartesian axes ($\\sigma^*$ antibonding). Moving a ligand by even $0.2\\;\\text{\\AA}$ strongly shifts their energies. By contrast, $t_{2g}$ orbitals point *between* the ligands ($\\pi$ overlap), so shifting ligands barely splits $t_{2g}$.',
       },
@@ -387,4 +389,9 @@ export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
       'Having a ligand with lone pairs does not automatically guarantee inner-sphere transfer if **both** partners are substitutionally inert and have no open coordination site for the bridge.',
     ],
   },
+};
+
+export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
+  ...LEMMA_GUIDES_V1,
+  ...LEMMA_GUIDES_V2,
 };

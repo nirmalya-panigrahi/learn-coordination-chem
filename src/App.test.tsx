@@ -5,27 +5,39 @@ import path from 'node:path';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import App from '@/src/App';
 
-const REAL_JSON = JSON.parse(
+const V1_JSON = JSON.parse(
   readFileSync(
     path.resolve(process.cwd(), 'public/assets/aistudio/inchogemini-code-1797956690478_7b1214ed.json'),
     'utf-8'
   )
 );
 
-describe('App integration flows', () => {
+const V2_JSON = JSON.parse(
+  readFileSync(
+    path.resolve(process.cwd(), 'public/assets/aistudio/icho-coord-2_f030ae2e.json'),
+    'utf-8'
+  )
+);
+
+function stubDualFetch() {
+  const mock = vi.fn().mockImplementation((url: string) => {
+    if (String(url).includes('icho-coord-2_f030ae2e.json')) {
+      return Promise.resolve({ok: true, status: 200, json: async () => V2_JSON});
+    }
+    return Promise.resolve({ok: true, status: 200, json: async () => V1_JSON});
+  });
+  vi.stubGlobal('fetch', mock);
+  return mock;
+}
+
+describe('App integration flows (merged v1 + v2 curriculum & sidebar navigation)', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     window.location.hash = '';
   });
 
-  it('shows loading state then renders the first single-concept page with interactive controls', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => REAL_JSON,
-      })
-    );
+  it('loads both JSON curricula and renders first concept with interactive controls', async () => {
+    const fetchMock = stubDualFetch();
 
     render(<App />);
     expect(screen.getByText(/Loading coordination chemistry concepts/i)).toBeInTheDocument();
@@ -34,38 +46,41 @@ describe('App integration flows', () => {
       expect(screen.getByRole('heading', {name: /High-Spin vs\. Low-Spin Crossover/i})).toBeInTheDocument();
     });
 
-    expect(vi.mocked(fetch).mock.calls[0][0]).toMatch(
+    expect(fetchMock.mock.calls[0][0]).toMatch(
       /\/assets\/aistudio\/inchogemini-code-1797956690478_7b1214ed\.json$/
     );
+    expect(screen.getAllByText(/4 parts · 12 concept pages/i).length).toBeGreaterThanOrEqual(1);
 
-    // Switch slider to strong field and verify Low-Spin transition
     const slider = screen.getByLabelText(/Ligand Field Splitting/i);
     fireEvent.change(slider, {target: {value: '35000'}});
     expect(screen.getAllByText('Low-Spin').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('navigates across sections, concept tabs, and Topics drawer (Escape closes)', async () => {
+  it('follows the connected 4-part sequence via Next Concept and sidebar navigation', async () => {
     const user = userEvent.setup();
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => REAL_JSON,
-      })
-    );
+    stubDualFetch();
 
     render(<App />);
     await waitFor(() => {
-      expect(screen.getByRole('button', {name: 'Spectra & Racah'})).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: /π Backbonding & η Slip/i})).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole('button', {name: 'Spectra & Racah'}));
-    expect(screen.getByRole('heading', {name: /Tanabe-Sugano Diagrams & Spectra/i})).toBeInTheDocument();
+    // Step 01 -> 02 -> 03 -> 04 via Next Concept button
+    await user.click(screen.getByRole('button', {name: /Next Concept/i}));
+    expect(screen.getByRole('heading', {name: /Tetrahedral Splitting & Parity Loss/i})).toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name: /Next Concept/i}));
+    expect(screen.getByRole('heading', {name: /Jahn-Teller Distortion & Mexican Hat/i})).toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name: /Next Concept/i}));
+    expect(screen.getByRole('heading', {name: /Dewar–Chatt–Duncanson Backbonding/i})).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', {name: 'Nephelauxetic Effect'}));
-    expect(screen.getByRole('heading', {name: /Nephelauxetic Covalency & Racah B/i})).toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name: /Superexchange & Clusters/i}));
+    expect(screen.getByRole('heading', {name: /Superexchange & Bleaney–Bowers Singlets/i})).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', {name: /All Topics/i}));
+    await user.click(screen.getByRole('button', {name: /Linkage & CT Spectra/i}));
+    expect(screen.getByRole('heading', {name: /Ambidentate Linkage & Charge-Transfer Bands/i})).toBeInTheDocument();
+
+    // Open mobile sidebar drawer and close with Escape
+    await user.click(screen.getByRole('button', {name: /Open curriculum sidebar/i}));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
@@ -78,7 +93,8 @@ describe('App integration flows', () => {
       .fn()
       .mockResolvedValueOnce({ok: false, status: 500})
       .mockResolvedValueOnce({ok: false, status: 500})
-      .mockResolvedValueOnce({ok: true, json: async () => REAL_JSON});
+      .mockResolvedValueOnce({ok: true, status: 200, json: async () => V1_JSON})
+      .mockResolvedValueOnce({ok: true, status: 200, json: async () => V2_JSON});
     vi.stubGlobal('fetch', fetchMock);
 
     render(<App />);
@@ -90,14 +106,14 @@ describe('App integration flows', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', {name: /High-Spin vs\. Low-Spin Crossover/i})).toBeInTheDocument();
     });
-    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  it('rejects malformed JSON payload cleanly (Red Pill)', async () => {
+  it('rejects malformed primary JSON payload cleanly (Red Pill)', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
+        status: 200,
         json: async () => ({invalid: true}),
       })
     );

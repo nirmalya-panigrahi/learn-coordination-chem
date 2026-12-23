@@ -19,9 +19,14 @@ describe('MathText & parseMathSegments', () => {
     expect(parseMathSegments('Price is $5 only')).toEqual([{type: 'text', value: 'Price is $5 only'}]);
   });
 
-  it('renders KaTeX markup for valid expressions without crashing', () => {
-    const {container} = render(<MathText text="Spin-only $\mu_{\mathrm{so}} = \sqrt{u(u+2)}$ moment." />);
+  it('renders KaTeX markup and inline bold/italic emphasis without raw asterisks', () => {
+    const {container} = render(
+      <MathText text="Spin-only **$\mu_{\mathrm{so}} = \sqrt{u(u+2)}$** moment in *trans* geometry." />
+    );
     expect(container.querySelector('.katex')).not.toBeNull();
-    expect(container.textContent).toContain('Spin-only');
+    expect(container.querySelector('strong')).not.toBeNull();
+    expect(container.querySelector('em')?.textContent).toBe('trans');
+    expect(container.textContent).not.toContain('**');
+    expect(container.textContent).not.toContain('*');
   });
 });

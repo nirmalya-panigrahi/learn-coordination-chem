@@ -3,6 +3,7 @@ import {VisualLabSwitch} from '@/src/components/concept/VisualLabSwitch';
 import {MathFormula, MathText} from '@/src/components/math/MathText';
 import {LEMMA_GUIDES} from '@/src/data/lemmaGuides';
 import type {FlattenedLemmaEntry} from '@/src/types/curriculum';
+import {SEQUENCE_CONNECTIONS} from '@/src/utils/learningSequence';
 
 interface ConceptPageProps {
   entry: FlattenedLemmaEntry;
@@ -13,8 +14,9 @@ interface ConceptPageProps {
 }
 
 export function ConceptPage({entry, totalPages, prevEntry, nextEntry, onNavigate}: ConceptPageProps) {
-  const {lemma, sectionTitle, sectionIndex, index} = entry;
+  const {lemma, sectionTitle, index} = entry;
   const guide = LEMMA_GUIDES[lemma.id];
+  const connection = SEQUENCE_CONNECTIONS[lemma.id];
 
   const invariants = guide?.invariantsMath ?? lemma.key_invariants;
   const boundaries = guide?.boundaryLimitsMath ?? lemma.degenerate_and_boundary_limits;
@@ -22,22 +24,22 @@ export function ConceptPage({entry, totalPages, prevEntry, nextEntry, onNavigate
   const pitfalls = guide?.pitfallsMath ?? lemma.common_pitfalls;
 
   return (
-    <article className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12">
+    <article className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-12">
       {/* Focused Single-Concept Hero Header */}
       <header className="max-w-4xl space-y-4">
         <p className="text-xs font-medium text-ink-subtle flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span>{String(sectionIndex + 1).padStart(2, '0')}. {sectionTitle}</span>
+          <span>{sectionTitle}</span>
           <span aria-hidden="true">·</span>
           <span className="font-mono tabular-nums">
-            Page {index + 1} of {totalPages}
+            Step {String(index + 1).padStart(2, '0')} of {totalPages}
           </span>
         </p>
 
-        <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-ink leading-[1.12]">
+        <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-tight text-ink leading-[1.12]">
           {guide?.pageHeadline ?? lemma.title}
         </h1>
 
-        <p className="text-base sm:text-[17px] text-ink-muted leading-[1.7] max-w-[70ch]">
+        <p className="text-base sm:text-[17px] text-ink-muted leading-[1.72] max-w-[70ch]">
           <MathText text={guide?.plainSummary ?? lemma.statement} />
         </p>
 
@@ -59,12 +61,12 @@ export function ConceptPage({entry, totalPages, prevEntry, nextEntry, onNavigate
       {guide?.termDictionary && guide.termDictionary.length > 0 && (
         <section aria-labelledby="symbols-heading" className="border-t border-rule pt-10 space-y-5">
           <h2 id="symbols-heading" className="font-display text-xl sm:text-2xl font-semibold text-ink">
-            Key Symbols & Notation
+            Key Symbols &amp; Notation
           </h2>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
             {guide.termDictionary.map((item) => (
               <div key={item.symbol} className="pb-4 border-b border-rule/80 flex items-baseline gap-4">
-                <dt className="min-w-[92px] sm:min-w-[110px] shrink-0 font-semibold text-cobalt">
+                <dt className="min-w-[92px] sm:min-w-[116px] shrink-0 font-semibold text-cobalt">
                   <MathFormula latex={item.symbol} />
                 </dt>
                 <dd className="text-sm text-ink-muted leading-relaxed">
@@ -83,20 +85,22 @@ export function ConceptPage({entry, totalPages, prevEntry, nextEntry, onNavigate
             <h2 id="breakdown-heading" className="font-display text-xl sm:text-2xl font-semibold text-ink">
               Understanding the Concept Step by Step
             </h2>
-            <p className="text-sm text-ink-subtle leading-relaxed">
-              <MathText text={lemma.statement} />
-            </p>
+            {guide.formattedStatement && (
+              <p className="text-[15px] text-ink-subtle leading-[1.68]">
+                <MathText text={guide.formattedStatement} />
+              </p>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-9">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-9">
             {guide.steps.map((step, sIdx) => (
               <div key={step.title} className="space-y-3">
                 <div className="flex items-baseline gap-3">
-                  <span className="font-mono text-xs font-semibold tabular-nums text-cobalt">
+                  <span className="font-mono text-xs font-semibold tabular-nums text-cobalt shrink-0">
                     0{sIdx + 1}
                   </span>
                   <h3 className="font-display text-lg font-semibold text-ink leading-snug">
-                    {step.title}
+                    <MathText text={step.title} />
                   </h3>
                 </div>
                 <p className="text-[15px] text-ink-muted leading-[1.72] max-w-[64ch]">
@@ -174,6 +178,24 @@ export function ConceptPage({entry, totalPages, prevEntry, nextEntry, onNavigate
           </ul>
         </div>
       </section>
+
+      {/* Connected Sequence Context */}
+      {connection && (
+        <section aria-label="How this concept connects" className="border-t border-rule pt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold text-ink-subtle">Where This Comes From</p>
+            <p className="text-sm text-ink-muted leading-relaxed">
+              <MathText text={connection.fromPrev} />
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold text-cobalt">What It Unlocks Next</p>
+            <p className="text-sm text-ink-muted leading-relaxed">
+              <MathText text={connection.toNext} />
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* Sequential Book-Like Page Navigation */}
       <nav aria-label="Concept page pagination" className="border-t border-rule pt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">

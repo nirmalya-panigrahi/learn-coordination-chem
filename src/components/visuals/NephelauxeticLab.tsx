@@ -52,7 +52,9 @@ export function NephelauxeticLab() {
             <circle cx="-34" cy="-12" r="5" fill="#475569" />
             <circle cx="34" cy="12" r="5" fill="#475569" />
             <text x="0" y="-76" textAnchor="middle" className="fill-slate-600 text-[11px] font-medium">Free Ion (β = 1.00)</text>
-            <text x="0" y="88" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">B_free = {state.bFree} cm⁻¹</text>
+            <text x="0" y="88" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">
+              B<tspan dy="2" fontSize="7.5">free</tspan><tspan dy="-2"> = {state.bFree} cm⁻¹</tspan>
+            </text>
           </g>
 
           {/* Arrow */}
@@ -128,7 +130,7 @@ export function NephelauxeticLab() {
             {/* Free-ion 15B reference marker */}
             <line x1={free15BX} y1="54" x2={free15BX} y2="92" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
             <text x={free15BX} y="49" textAnchor="middle" className="fill-slate-600 text-[9px] font-mono">
-              15B_free
+              15B<tspan dy="2" fontSize="6.5">free</tspan>
             </text>
 
             {/* Compressed complex 15B marker */}

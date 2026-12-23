@@ -1,0 +1,215 @@
+{
+  "app_id": "icho_coord_chem_canvas_v2_complement",
+  "target_level": "IChO",
+  "complements_app_id": "icho_coord_chem_canvas_v1",
+  "excluded_drills": [
+    "coordination_number_counting",
+    "basic_vsepr_naming",
+    "trivial_oxidation_state_arithmetic"
+  ],
+  "unified_canvas_state": {
+    "geometry_basis": ["Oh", "D4h", "D5h_eta5", "C3v_bridged", "icosahedral_4f"],
+    "electronic_coordinates": [
+      "valence_electron_count",
+      "pi_backdonation_alpha",
+      "spin_orbit_lambda",
+      "exchange_J_coupling",
+      "ligand_field_CT_gap"
+    ],
+    "vibronic_coordinates": ["nu_CO_shift", "hapticity_slip_eta", "chelate_bite_angle"],
+    "reaction_coordinates": ["oxidative_addition_xi", "migratory_insertion_xi", "bridge_cleavage_xi"]
+  },
+  "sections": [
+    {
+      "id": "sec_mo_backbonding_18e",
+      "title": "Synergic MO Bonding, 18-Electron Boundaries & Hapticity",
+      "canvas_mode": "mo_density_and_carbonyl_ir",
+      "lemmas": [
+        {
+          "id": "synergic_pi_backbonding",
+          "title": "Dewar-Chatt-Duncanson Coupling & Vibrational Red-Shift",
+          "statement": "Simultaneous ligand-to-metal sigma donation and metal-to-ligand pi* back-donation couple coordination strength directly to internal ligand bond order; increasing electron density on the metal lowers nu(CO) and can trigger hapticity slip (eta^5 -> eta^3) during associative attack.",
+          "key_invariants": [
+            "Total valence electron count is conserved across neutral or ionic counting conventions.",
+            "Net M-L bond order increases with mutual reinforcement of sigma and pi* channels."
+          ],
+          "degenerate_and_boundary_limits": [
+            "Zero back-donation limit (d0 high-valent complexes, e.g., [Ti(CO)6]^2+ absent or unstable): weak/absent CO binding.",
+            "Bridging vs terminal CO limit (mu2-CO, mu3-CO): further pi* population shifts IR stretching frequencies lower than terminal bands.",
+            "19-electron / 17-electron radical traps: odd-electron complexes undergo rapid dimerization, H-atom abstraction, or ring slippage."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "metal_charge_slider",
+              "label": "Effective Metal Charge (q_eff)",
+              "range": [-2, 3],
+              "unit": "e",
+              "coupled_visuals": ["pi_star_isosurface", "nu_co_spectrum_peak", "m_c_bond_gauge"]
+            },
+            {
+              "control_id": "hapticity_slider",
+              "label": "Ring Hapticity Slip (eta^3 to eta^5)",
+              "range": [3, 5],
+              "unit": "eta",
+              "coupled_visuals": ["cp_ring_tilt_3d", "electron_count_badge"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Assigning oxidation states and CO stretching bands across isoelectronic [V(CO)6]-, Cr(CO)6, and [Mn(CO)6]+.",
+            "Explaining why indenyl complexes undergo associative substitution orders of magnitude faster than cyclopentadienyl analogues."
+          ],
+          "common_pitfalls": [
+            "Counting bridging mu2-CO as 2 electrons per metal instead of 1 electron per metal in neutral counting.",
+            "Assuming higher formal oxidation state always means weaker pi-acceptance without checking ancillary ligands."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_magnetism_exchange",
+      "title": "Orbital Angular Momentum Quenching & Exchange-Coupled Clusters",
+      "canvas_mode": "spin_vector_and_susceptibility",
+      "lemmas": [
+        {
+          "id": "orbital_quenching_soc",
+          "title": "T-Term Orbital Contribution & Spin-Orbit Coupling Deviations",
+          "statement": "The spin-only formula fails when a ground state retains unquenched orbital angular momentum (A/E symmetry in Oh with unequal t2g occupancy or Td with unequal t2 occupancy) or when heavy 4d/5d spin-orbit coupling mixes states.",
+          "key_invariants": [
+            "Total angular momentum coupling follows Russell-Saunders (3d) or j-j / intermediate coupling (heavy metals).",
+            "High-temperature Curie-Weiss slope tracks effective magnetic moment mu_eff."
+          ],
+          "degenerate_and_boundary_limits": [
+            "Quenched A/E ground states (e.g., high-spin d5 Oh, d8 Oh): mu_eff approaches spin-only 2*sqrt(S(S+1)).",
+            "Low-spin d6 Co(III) and d0/d10: zero unpaired spins, diamagnetic baseline (ignoring small Van Vleck paramagnetism).",
+            "4f lanthanide limit: deep core f orbitals are shielded from ligand fields, so Lande g_J*sqrt(J(J+1)) governs mu_eff rather than quenching."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "soc_coupling_slider",
+              "label": "Spin-Orbit Coupling (zeta)",
+              "range": [0, 2500],
+              "unit": "cm^-1",
+              "coupled_visuals": ["l_s_precession_cone", "mu_eff_vs_t_curve"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Distinguishing Td Co(II) (~4.3-4.8 BM) from Oh Ni(II) (~2.9-3.3 BM) when both have three unpaired-equivalent expectations.",
+            "Identifying a lanthanide ion from experimental mu_eff using J = |L - S| (first half) vs L + S (second half)."
+          ],
+          "common_pitfalls": [
+            "Applying the spin-only equation to Sm(III) or Eu(III) where thermal population of excited J levels skews mu_eff."
+          ]
+        },
+        {
+          "id": "antiferromagnetic_exchange",
+          "title": "Superexchange, Bleaney-Bowers Singlets & Mixed-Valence Traps",
+          "statement": "In binuclear and polynuclear complexes (e.g., copper(II) acetate paddles or oxo-bridged iron dimers), bridging ligands mediate magnetic exchange H = -2J * S1 . S2, producing singlet-triplet gaps that invert Curie susceptibility at low temperature.",
+          "key_invariants": [
+            "Total spin manifold spans |S1 - S2| to S1 + S2.",
+            "Landé interval rule sets energy spacing between adjacent total-spin levels."
+          ],
+          "degenerate_and_boundary_limits": [
+            "J = 0 (isolated paramagnetic centers): linear 1/chi vs T Curie behavior.",
+            "Strong antiferromagnetic coupling (J much less than 0): diamagnetic ground state at T -> 0 K with thermal activation peak in chi*T.",
+            "Robin-Day Class III delocalized mixed-valence limit: symmetric bridging removes intervalence charge-transfer (IVCT) localization."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "exchange_j_slider",
+              "label": "Exchange Coupling Constant (J)",
+              "range": [-400, 200],
+              "unit": "cm^-1",
+              "coupled_visuals": ["spin_ladder_levels", "chi_t_plot", "bridge_overlap_orbital"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Explaining why anhydrous Cu2(OAc)4(H2O)2 shows sub-spin-only magnetism that rises on heating.",
+            "Classifying Creutz-Taube-type mixed-valence dimers from IVCT band shape."
+          ],
+          "common_pitfalls": [
+            "Interpreting a low room-temperature mu_eff of a dimer as low-spin d9 without checking for antiferromagnetic coupling."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_thermodynamics_linkage_ct",
+      "title": "Chelate/Macrocyclic Energetics, Linkage & Charge-Transfer Bands",
+      "canvas_mode": "thermo_cycle_and_uv_ct",
+      "lemmas": [
+        {
+          "id": "chelate_macrocyclic_effect",
+          "title": "Entropic vs Enthalpic Chelation & Preorganization Boundaries",
+          "statement": "Multidentate substitution raises formation constants relative to monodentate analogues via translational entropy release (chelate effect), solvation/strain tuning (ring-size enthalpy), and conformational preorganization (macrocyclic and cryptate effects).",
+          "key_invariants": [
+            "Delta_G_o = -RT * ln(beta) = Delta_H_o - T * Delta_S_o is conserved across thermodynamic cycles.",
+            "Stoichiometric ligand-donor equivalence is preserved when comparing log(beta_n) vs log(K_chelate)."
+          ],
+          "degenerate_and_boundary_limits": [
+            "Strained small/large chelate rings (4-membered or >7-membered): enthalpic penalty can invert the chelate effect.",
+            "HSAB mismatch limit (e.g., hard F- vs soft I- on Class B Pt(II)): enthalpic preference overrides entropic chelation."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "denticity_slider",
+              "label": "Ligand Denticity (kappa^1 to kappa^6)",
+              "range": [1, 6],
+              "unit": "sites",
+              "coupled_visuals": ["solvent_shell_counter", "delta_h_t_delta_s_bars"]
+            },
+            {
+              "control_id": "ring_strain_slider",
+              "label": "Chelate Ring Strain",
+              "range": [0, 40],
+              "unit": "kJ/mol",
+              "coupled_visuals": ["bite_angle_indicator", "log_beta_gauge"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Decomposing EDTA complexation equilibria using conditional formation constants and alpha_Y4- fractions.",
+            "Comparing crown-ether vs cryptand selectivity in alkali-metal separations."
+          ],
+          "common_pitfalls": [
+            "Comparing raw log(beta) values of ligands with different total donor counts without normalizing concentration units."
+          ]
+        },
+        {
+          "id": "linkage_and_ct_spectra",
+          "title": "Ambidentate Linkage Isomerism & Laporte-Allowed CT Dominance",
+          "statement": "Ambidentate ligands (SCN-/NCS-, NO2-/ONO-) switch binding site under steric, HSAB, or photochemical control, while charge-transfer transitions (MLCT, LMCT) bypass Laporte parity restrictions to produce intense bands that mask weak d-d absorptions.",
+          "key_invariants": [
+            "Empirical formula and coordination number remain invariant across linkage isomers.",
+            "Electric-dipole transition moment scales with spatial overlap between donor and acceptor orbitals."
+          ],
+          "degenerate_and_boundary_limits": [
+            "d0/d10 complexes (e.g., [MnO4]-, [CrO4]^2-, [HgI4]^2-): zero d-d transitions, 100% CT-driven color.",
+            "Photoinduced linkage isomerism (metastable nitrito/nitro traps): cryogenic decay kinetics governed by barrier height."
+          ],
+          "draggable_visual_controls": [
+            {
+              "control_id": "linkage_toggle",
+              "label": "Donor Atom Switch (0=N-bound, 1=S/O-bound)",
+              "range": [0, 1],
+              "unit": "mode",
+              "coupled_visuals": ["ambidentate_flip_3d", "ir_cn_cs_shift_marker"]
+            },
+            {
+              "control_id": "ct_gap_slider",
+              "label": "Donor-Acceptor Redox Gap",
+              "range": [12000, 45000],
+              "unit": "cm^-1",
+              "coupled_visuals": ["epsilon_ct_peak", "dd_masking_envelope"]
+            }
+          ],
+          "icho_problem_use_cases": [
+            "Using IR nu(CN) and nu(CS) shifts to diagnose M-SCN vs M-NCS coordination in Olympiad structure problems.",
+            "Explaining why [CrO4]^2- is yellow while [MnO4]- is intense purple despite both being formal d0 oxoanions."
+          ],
+          "common_pitfalls": [
+            "Assigning the intense color of permanganate or chromate to d-d ligand-field splitting."
+          ]
+        }
+      ]
+    }
+  ]
+}

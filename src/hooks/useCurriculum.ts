@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import type {CurriculumData} from '@/src/types/curriculum';
+import type {CurriculumData, SectionSpec} from '@/src/types/curriculum';
 
 export interface UseCurriculumResult {
   data: CurriculumData | null;
@@ -8,10 +8,19 @@ export interface UseCurriculumResult {
   retry: () => void;
 }
 
-const ASSET_FILE = 'assets/aistudio/inchogemini-code-1797956690478_7b1214ed.json';
-const CURRICULUM_PATH = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${ASSET_FILE}`;
-const FALLBACK_CURRICULUM_PATH =
-  `https://raw.githubusercontent.com/nirmalya-panigrahi/learn-coordination-chem/main/public/${ASSET_FILE}`;
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const PRIMARY_FILE = 'assets/aistudio/inchogemini-code-1797956690478_7b1214ed.json';
+const COMPLEMENT_FILE = 'assets/aistudio/icho-coord-2_f030ae2e.json';
+
+const PRIMARY_PATHS = [
+  `${BASE}/${PRIMARY_FILE}`,
+  `https://raw.githubusercontent.com/nirmalya-panigrahi/learn-coordination-chem/main/public/${PRIMARY_FILE}`,
+];
+
+const COMPLEMENT_PATHS = [
+  `${BASE}/${COMPLEMENT_FILE}`,
+  `https://raw.githubusercontent.com/nirmalya-panigrahi/learn-coordination-chem/main/public/${COMPLEMENT_FILE}`,
+];
 
 function isValidCurriculum(payload: unknown): payload is CurriculumData {
   if (!payload || typeof payload !== 'object') return false;
@@ -26,6 +35,64 @@ function isValidCurriculum(payload: unknown): payload is CurriculumData {
       return typeof s.id === 'string' && typeof s.title === 'string' && Array.isArray(s.lemmas);
     })
   );
+}
+
+async function fetchFirstValid(
+  paths: string[],
+  signal: AbortSignal
+): Promise<{data: CurriculumData | null; status: number | null}> {
+  let httpStatus: number | null = null;
+  for (const path of paths) {
+    try {
+      const response = await fetch(path, {signal});
+      httpStatus = response.status;
+      if (response.ok) {
+        const json: unknown = await response.json();
+        if (isValidCurriculum(json)) {
+          return {data: json, status: httpStatus};
+        }
+        return {data: null, status: -1}; // Malformed JSON marker
+      }
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') throw err;
+    }
+  }
+  return {data: null, status: httpStatus};
+}
+
+export function mergeCurricula(
+  primary: CurriculumData,
+  complement: CurriculumData | null
+): CurriculumData {
+  if (!complement) return primary;
+
+  const existingIds = new Set(primary.sections.map((s) => s.id));
+  const extraSections: SectionSpec[] = complement.sections.filter((s) => !existingIds.has(s.id));
+
+  const dedupe = (a: string[], b: string[]) => Array.from(new Set([...a, ...b]));
+
+  return {
+    ...primary,
+    unified_canvas_state: {
+      geometry_basis: dedupe(
+        primary.unified_canvas_state.geometry_basis,
+        complement.unified_canvas_state.geometry_basis
+      ),
+      electronic_coordinates: dedupe(
+        primary.unified_canvas_state.electronic_coordinates,
+        complement.unified_canvas_state.electronic_coordinates
+      ),
+      vibronic_coordinates: dedupe(
+        primary.unified_canvas_state.vibronic_coordinates,
+        complement.unified_canvas_state.vibronic_coordinates
+      ),
+      reaction_coordinates: dedupe(
+        primary.unified_canvas_state.reaction_coordinates,
+        complement.unified_canvas_state.reaction_coordinates
+      ),
+    },
+    sections: [...primary.sections, ...extraSections],
+  };
 }
 
 export function useCurriculum(): UseCurriculumResult {
@@ -45,34 +112,22 @@ export function useCurriculum(): UseCurriculumResult {
       setLoading(true);
       setError(null);
       try {
-        let response: Response | null = null;
-        let json: unknown = null;
-        let httpStatus: number | null = null;
+        const primaryResult = await fetchFirstValid(PRIMARY_PATHS, controller.signal);
 
-        for (const path of [CURRICULUM_PATH, FALLBACK_CURRICULUM_PATH]) {
-          try {
-            response = await fetch(path, {signal: controller.signal});
-            httpStatus = response.status;
-            if (response.ok) {
-              json = await response.json();
-              break;
-            }
-          } catch (err) {
-            if ((err as Error).name === 'AbortError') throw err;
+        if (!primaryResult.data) {
+          if (primaryResult.status === -1) {
+            throw new Error('The curriculum JSON file is missing required sections.');
           }
-        }
-
-        if (!response?.ok || json === null) {
           throw new Error(
-            httpStatus
-              ? `Could not load curriculum data (HTTP ${httpStatus}).`
+            primaryResult.status
+              ? `Could not load curriculum data (HTTP ${primaryResult.status}).`
               : 'Could not load curriculum data.'
           );
         }
-        if (!isValidCurriculum(json)) {
-          throw new Error('The curriculum JSON file is missing required sections.');
-        }
-        setData(json);
+
+        // Complement JSON is merged automatically when present
+        const complementResult = await fetchFirstValid(COMPLEMENT_PATHS, controller.signal);
+        setData(mergeCurricula(primaryResult.data, complementResult.data));
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
         setError(err instanceof Error ? err.message : 'Unable to load the curriculum file.');
