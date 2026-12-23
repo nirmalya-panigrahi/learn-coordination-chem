@@ -7,7 +7,7 @@
 ![Vitest](https://img.shields.io/badge/Tests-Vitest%20%2B%20RTL-B45309?style=flat-square)
 ![Deploy](https://img.shields.io/badge/Deploy-GitHub%20Pages-0F172A?style=flat-square&logo=github)
 
-A calm, learning-friendly interactive web atlas for **IChO-level coordination chemistry**, organized with a **dedicated left sidebar** across a connected **4-part, 12-page learning sequence**. Each page pairs interactive scientific SVG graphics with clear **KaTeX mathematical formatting**, step-by-step explanations, and connection links showing how each idea builds on the last.
+A calm, learning-friendly interactive web atlas for **IChO-level coordination chemistry**, opening with an **Overview & Basics hero page** (interactive octahedral primer, four foundational mental models, and full syllabus roadmap) and a **dedicated left sidebar** across a connected **4-part, 12-page learning sequence**. Each page pairs interactive scientific SVG graphics with clear **KaTeX mathematical formatting**, step-by-step explanations, and connection links showing how each idea builds on the last.
 
 ## Connected Learning Sequence (4 Parts · 12 Pages)
 

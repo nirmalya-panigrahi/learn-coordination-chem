@@ -1,13 +1,15 @@
 import {AlertCircle, Loader2, RefreshCw} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {ConceptPage} from '@/src/components/concept/ConceptPage';
+import {HomePage} from '@/src/components/home/HomePage';
 import {Sidebar} from '@/src/components/layout/Sidebar';
 import {useCurriculum} from '@/src/hooks/useCurriculum';
 import {organizeInSequence} from '@/src/utils/learningSequence';
 
 export default function App() {
   const {data, loading, error, retry} = useCurriculum();
-  const [activeLemmaId, setActiveLemmaId] = useState<string>('');
+  // null means Overview / Hero landing page
+  const [activeLemmaId, setActiveLemmaId] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
 
   const {sections: sequencedSections, flatEntries} = useMemo(() => {
@@ -15,16 +17,25 @@ export default function App() {
     return organizeInSequence(data);
   }, [data]);
 
-  // Synchronize initial active lemma from URL hash or first concept
+  // Honor direct deep-link hashes (#lemma_id); otherwise default to Hero Overview
   useEffect(() => {
     if (flatEntries.length === 0) return;
     const hashId = window.location.hash.replace('#', '');
-    const matched = flatEntries.find((e) => e.lemma.id === hashId);
-    setActiveLemmaId((prev) => {
-      if (prev && flatEntries.some((e) => e.lemma.id === prev)) return prev;
-      return matched ? matched.lemma.id : flatEntries[0].lemma.id;
-    });
+    if (hashId && hashId !== 'overview' && hashId !== 'top') {
+      const matched = flatEntries.find((e) => e.lemma.id === hashId);
+      if (matched) {
+        setActiveLemmaId(matched.lemma.id);
+      }
+    }
   }, [flatEntries]);
+
+  const navigateHome = () => {
+    setActiveLemmaId(null);
+    if (window.location.hash !== '#overview') {
+      window.history.replaceState(null, '', '#overview');
+    }
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
 
   const navigateToLemma = (lemmaId: string) => {
     setActiveLemmaId(lemmaId);
@@ -35,7 +46,7 @@ export default function App() {
   };
 
   const activeEntry = useMemo(
-    () => flatEntries.find((e) => e.lemma.id === activeLemmaId) ?? flatEntries[0] ?? null,
+    () => (activeLemmaId ? flatEntries.find((e) => e.lemma.id === activeLemmaId) ?? null : null),
     [flatEntries, activeLemmaId]
   );
 
@@ -68,7 +79,7 @@ export default function App() {
     );
   }
 
-  if (!data || !activeEntry) {
+  if (!data || flatEntries.length === 0) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-surface border border-rule rounded-xl p-8 text-center space-y-3">
@@ -79,29 +90,39 @@ export default function App() {
     );
   }
 
-  const prevEntry = activeEntry.index > 0 ? flatEntries[activeEntry.index - 1] : null;
-  const nextEntry = activeEntry.index < flatEntries.length - 1 ? flatEntries[activeEntry.index + 1] : null;
+  const prevEntry = activeEntry && activeEntry.index > 0 ? flatEntries[activeEntry.index - 1] : null;
+  const nextEntry =
+    activeEntry && activeEntry.index < flatEntries.length - 1 ? flatEntries[activeEntry.index + 1] : null;
 
   return (
     <div id="top" className="min-h-screen bg-canvas flex flex-col lg:flex-row">
       <Sidebar
         sections={sequencedSections}
-        activeLemmaId={activeEntry.lemma.id}
+        activeLemmaId={activeEntry?.lemma.id ?? null}
         mobileOpen={mobileNavOpen}
         onToggleMobile={() => setMobileNavOpen((v) => !v)}
         onCloseMobile={() => setMobileNavOpen(false)}
+        onSelectHome={navigateHome}
         onSelectLemma={navigateToLemma}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
         <main className="flex-1">
-          <ConceptPage
-            entry={activeEntry}
-            totalPages={flatEntries.length}
-            prevEntry={prevEntry}
-            nextEntry={nextEntry}
-            onNavigate={navigateToLemma}
-          />
+          {activeEntry ? (
+            <ConceptPage
+              entry={activeEntry}
+              totalPages={flatEntries.length}
+              prevEntry={prevEntry}
+              nextEntry={nextEntry}
+              onNavigate={navigateToLemma}
+            />
+          ) : (
+            <HomePage
+              sections={sequencedSections}
+              totalPages={flatEntries.length}
+              onSelectLemma={navigateToLemma}
+            />
+          )}
         </main>
 
         <footer className="border-t border-rule bg-surface mt-8">

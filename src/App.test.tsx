@@ -36,36 +36,52 @@ describe('App integration flows (merged v1 + v2 curriculum & sidebar navigation)
     window.location.hash = '';
   });
 
-  it('loads both JSON curricula and renders first concept with interactive controls', async () => {
+  it('loads both JSON curricula and lands on the Overview hero with interactive octahedral primer', async () => {
+    const user = userEvent.setup();
     const fetchMock = stubDualFetch();
 
     render(<App />);
     expect(screen.getByText(/Loading coordination chemistry concepts/i)).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', {name: /High-Spin vs\. Low-Spin Crossover/i})).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', {name: /From basic orbital splitting to full Olympiad mastery/i})
+      ).toBeInTheDocument();
     });
 
     expect(fetchMock.mock.calls[0][0]).toMatch(
       /\/assets\/aistudio\/inchogemini-code-1797956690478_7b1214ed\.json$/
     );
     expect(screen.getAllByText(/4 parts · 12 concept pages/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('heading', {name: /Four Basics Before You Begin/i})).toBeInTheDocument();
+
+    // Test interactive octahedral primer buttons on the hero card
+    await user.click(screen.getByRole('button', {name: /Metal Ion/i}));
+    expect(screen.getByText(/Central Metal Ion/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name: /Off-Axis t₂g/i}));
+    expect(screen.getByText(/Between-Axis Space/i)).toBeInTheDocument();
+
+    // Start Step 01 and interact with Spin Crossover slider
+    await user.click(screen.getByRole('button', {name: /Start Step 01: Spin Crossover/i}));
+    expect(screen.getByRole('heading', {name: /High-Spin vs\. Low-Spin Crossover/i})).toBeInTheDocument();
 
     const slider = screen.getByLabelText(/Ligand Field Splitting/i);
     fireEvent.change(slider, {target: {value: '35000'}});
     expect(screen.getAllByText('Low-Spin').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('follows the connected 4-part sequence via Next Concept and sidebar navigation', async () => {
+  it('follows the connected 4-part sequence via roadmap, Next Concept, sidebar, and Overview button', async () => {
     const user = userEvent.setup();
     stubDualFetch();
 
     render(<App />);
     await waitFor(() => {
-      expect(screen.getByRole('button', {name: /π Backbonding & η Slip/i})).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: /Start Step 01: Spin Crossover/i})).toBeInTheDocument();
     });
 
-    // Step 01 -> 02 -> 03 -> 04 via Next Concept button
+    // Enter Step 01 from hero CTA, then step 01 -> 02 -> 03 -> 04 via Next Concept
+    await user.click(screen.getByRole('button', {name: /Start Step 01: Spin Crossover/i}));
+    expect(screen.getByRole('heading', {name: /High-Spin vs\. Low-Spin Crossover/i})).toBeInTheDocument();
     await user.click(screen.getByRole('button', {name: /Next Concept/i}));
     expect(screen.getByRole('heading', {name: /Tetrahedral Splitting & Parity Loss/i})).toBeInTheDocument();
     await user.click(screen.getByRole('button', {name: /Next Concept/i}));
@@ -78,6 +94,12 @@ describe('App integration flows (merged v1 + v2 curriculum & sidebar navigation)
 
     await user.click(screen.getByRole('button', {name: /Linkage & CT Spectra/i}));
     expect(screen.getByRole('heading', {name: /Ambidentate Linkage & Charge-Transfer Bands/i})).toBeInTheDocument();
+
+    // Return to Overview & Basics hero page via sidebar
+    await user.click(screen.getByRole('button', {name: /Overview & Basics/i}));
+    expect(
+      screen.getByRole('heading', {name: /From basic orbital splitting to full Olympiad mastery/i})
+    ).toBeInTheDocument();
 
     // Open mobile sidebar drawer and close with Escape
     await user.click(screen.getByRole('button', {name: /Open curriculum sidebar/i}));
@@ -104,7 +126,7 @@ describe('App integration flows (merged v1 + v2 curriculum & sidebar navigation)
 
     await user.click(screen.getByRole('button', {name: /Try Again/i}));
     await waitFor(() => {
-      expect(screen.getByRole('heading', {name: /High-Spin vs\. Low-Spin Crossover/i})).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: /Start Step 01: Spin Crossover/i})).toBeInTheDocument();
     });
   });
 
