@@ -1,11 +1,25 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {MathFormula} from '@/src/components/math/MathText';
 import {SliderControl} from '@/src/components/visuals/SliderControl';
 import {computeLinkageCT} from '@/src/utils/chemistryMathV2';
 
-export function LinkageCTLab() {
-  const [linkage, setLinkage] = useState<number>(0); // 0 = N-bound, 1 = S-bound
-  const [ctGap, setCtGap] = useState<number>(19000); // ~526 nm permanganate-like
+interface LinkageCTLabProps {
+  presetParams?: Record<string, number | string>;
+}
+
+export function LinkageCTLab({presetParams}: LinkageCTLabProps) {
+  const [linkage, setLinkage] = useState<number>(
+    typeof presetParams?.linkage === 'number' ? presetParams.linkage : 0
+  ); // 0 = N-bound, 1 = S-bound
+  const [ctGap, setCtGap] = useState<number>(
+    typeof presetParams?.ctGap === 'number' ? presetParams.ctGap : 19000
+  ); // ~526 nm permanganate-like
+
+  useEffect(() => {
+    if (!presetParams) return;
+    if (typeof presetParams.linkage === 'number') setLinkage(presetParams.linkage);
+    if (typeof presetParams.ctGap === 'number') setCtGap(presetParams.ctGap);
+  }, [presetParams]);
 
   const state = computeLinkageCT(linkage, ctGap);
 

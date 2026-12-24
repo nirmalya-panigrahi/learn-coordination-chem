@@ -1,47 +1,71 @@
-import {Compass, Menu, X} from 'lucide-react';
+import {Compass, LayoutGrid, Menu, X} from 'lucide-react';
 import {useEffect} from 'react';
 import {LEMMA_GUIDES} from '@/src/data/lemmaGuides';
 import type {SectionSpec} from '@/src/types/curriculum';
 
 interface SidebarProps {
   sections: SectionSpec[];
-  activeLemmaId: string | null; // null => Overview / Hero page
+  activeLemmaId: string | null;
+  isHomeActive: boolean;
+  isPeriodicActive: boolean;
   mobileOpen: boolean;
   onToggleMobile: () => void;
   onCloseMobile: () => void;
   onSelectHome: () => void;
+  onSelectPeriodic: () => void;
   onSelectLemma: (lemmaId: string) => void;
 }
 
 function SidebarNavList({
   sections,
   activeLemmaId,
+  isHomeActive,
+  isPeriodicActive,
   onSelectHome,
+  onSelectPeriodic,
   onSelectLemma,
 }: {
   sections: SectionSpec[];
   activeLemmaId: string | null;
+  isHomeActive: boolean;
+  isPeriodicActive: boolean;
   onSelectHome: () => void;
+  onSelectPeriodic: () => void;
   onSelectLemma: (lemmaId: string) => void;
 }) {
   let stepCounter = 0;
-  const isHome = activeLemmaId === null;
 
   return (
     <nav aria-label="Curriculum chapters" className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
-      <button
-        type="button"
-        aria-current={isHome ? 'page' : undefined}
-        onClick={onSelectHome}
-        className={`w-full text-left px-2.5 py-2.5 min-h-[40px] rounded-lg text-[13.5px] leading-snug transition-colors cursor-pointer flex items-center gap-2.5 ${
-          isHome
-            ? 'bg-cobalt-soft/75 text-cobalt font-semibold'
-            : 'text-ink hover:bg-surface-subtle font-medium'
-        }`}
-      >
-        <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
-        <span>Overview &amp; Basics</span>
-      </button>
+      <div className="space-y-1">
+        <button
+          type="button"
+          aria-current={isHomeActive ? 'page' : undefined}
+          onClick={onSelectHome}
+          className={`w-full text-left px-2.5 py-2.5 min-h-[40px] rounded-lg text-[13.5px] leading-snug transition-colors cursor-pointer flex items-center gap-2.5 ${
+            isHomeActive
+              ? 'bg-cobalt-soft/75 text-cobalt font-semibold'
+              : 'text-ink hover:bg-surface-subtle font-medium'
+          }`}
+        >
+          <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Overview &amp; Basics</span>
+        </button>
+
+        <button
+          type="button"
+          aria-current={isPeriodicActive ? 'page' : undefined}
+          onClick={onSelectPeriodic}
+          className={`w-full text-left px-2.5 py-2.5 min-h-[40px] rounded-lg text-[13.5px] leading-snug transition-colors cursor-pointer flex items-center gap-2.5 ${
+            isPeriodicActive
+              ? 'bg-cobalt-soft/75 text-cobalt font-semibold'
+              : 'text-ink hover:bg-surface-subtle font-medium'
+          }`}
+        >
+          <LayoutGrid className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Periodic Table</span>
+        </button>
+      </div>
 
       {sections.map((section, sIdx) => (
         <div key={section.id} className="space-y-1.5">
@@ -84,10 +108,13 @@ function SidebarNavList({
 export function Sidebar({
   sections,
   activeLemmaId,
+  isHomeActive,
+  isPeriodicActive,
   mobileOpen,
   onToggleMobile,
   onCloseMobile,
   onSelectHome,
+  onSelectPeriodic,
   onSelectLemma,
 }: SidebarProps) {
   useEffect(() => {
@@ -148,7 +175,10 @@ export function Sidebar({
         <SidebarNavList
           sections={sections}
           activeLemmaId={activeLemmaId}
+          isHomeActive={isHomeActive}
+          isPeriodicActive={isPeriodicActive}
           onSelectHome={onSelectHome}
+          onSelectPeriodic={onSelectPeriodic}
           onSelectLemma={onSelectLemma}
         />
       </aside>
@@ -179,8 +209,14 @@ export function Sidebar({
             <SidebarNavList
               sections={sections}
               activeLemmaId={activeLemmaId}
+              isHomeActive={isHomeActive}
+              isPeriodicActive={isPeriodicActive}
               onSelectHome={() => {
                 onSelectHome();
+                onCloseMobile();
+              }}
+              onSelectPeriodic={() => {
+                onSelectPeriodic();
                 onCloseMobile();
               }}
               onSelectLemma={(id) => {

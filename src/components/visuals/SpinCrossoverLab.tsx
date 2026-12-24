@@ -1,7 +1,11 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {MathFormula} from '@/src/components/math/MathText';
 import {SliderControl} from '@/src/components/visuals/SliderControl';
 import {computeSpinConfiguration} from '@/src/utils/chemistryMath';
+
+interface SpinCrossoverLabProps {
+  presetParams?: Record<string, number | string>;
+}
 
 interface OrbitalBoxProps {
   x: number;
@@ -54,10 +58,23 @@ const PRESETS = [
   {name: 'd⁸ Oh (Ni²⁺)', dCount: 8, deltaO: 24000, piEff: 18000},
 ];
 
-export function SpinCrossoverLab() {
-  const [dCount, setDCount] = useState<number>(6);
-  const [deltaO, setDeltaO] = useState<number>(12500);
-  const [piEff, setPiEff] = useState<number>(18000);
+export function SpinCrossoverLab({presetParams}: SpinCrossoverLabProps) {
+  const [dCount, setDCount] = useState<number>(
+    typeof presetParams?.dCount === 'number' ? presetParams.dCount : 6
+  );
+  const [deltaO, setDeltaO] = useState<number>(
+    typeof presetParams?.deltaO === 'number' ? presetParams.deltaO : 12500
+  );
+  const [piEff, setPiEff] = useState<number>(
+    typeof presetParams?.piEff === 'number' ? presetParams.piEff : 18000
+  );
+
+  useEffect(() => {
+    if (!presetParams) return;
+    if (typeof presetParams.dCount === 'number') setDCount(presetParams.dCount);
+    if (typeof presetParams.deltaO === 'number') setDeltaO(presetParams.deltaO);
+    if (typeof presetParams.piEff === 'number') setPiEff(presetParams.piEff);
+  }, [presetParams]);
 
   const state = computeSpinConfiguration(dCount, deltaO, piEff);
   const egSlots = distributeElectrons(state.eg, 2);

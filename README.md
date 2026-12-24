@@ -7,7 +7,7 @@
 ![Vitest](https://img.shields.io/badge/Tests-Vitest%20%2B%20RTL-B45309?style=flat-square)
 ![Deploy](https://img.shields.io/badge/Deploy-GitHub%20Pages-0F172A?style=flat-square&logo=github)
 
-A calm, learning-friendly interactive web atlas for **IChO-level coordination chemistry**, opening with an **Overview & Basics hero page** (interactive octahedral primer, four foundational mental models, and full syllabus roadmap) and a **dedicated left sidebar** across a connected **4-part, 12-page learning sequence**. Each page pairs interactive scientific SVG graphics with clear **KaTeX mathematical formatting**, step-by-step explanations, and connection links showing how each idea builds on the last.
+A calm, learning-friendly interactive web atlas for **IChO-level coordination chemistry**, opening with an **Overview & Basics hero page** (interactive octahedral primer, four foundational mental models, and full syllabus roadmap), a **dedicated left sidebar**, a connected **4-part, 12-page learning sequence**, and a **full 118-element Interactive Periodic Table** covering **51 elements and 89 flagship complexes** with full-page dossiers, analytical/redox cards, exam traps, and clue-based practice checks.
 
 ## Connected Learning Sequence (4 Parts · 12 Pages)
 
@@ -28,18 +28,27 @@ A calm, learning-friendly interactive web atlas for **IChO-level coordination ch
    - `11` Square-Planar Substitution & Trans-Effect ($16e^- \to 18e^-\text{ TBP} \to 16e^-$)
    - `12` Lability, Taube Inner-Sphere Bridge & Marcus Reorganization ($\lambda_{\mathrm{in}} \propto \Delta r^2$)
 
+## Interactive Periodic Table & Element Dossiers
+
+- **Full 118-element IUPAC grid** highlighting **51 covered elements** (dimming uncovered ones) with a responsive mobile **List view**.
+- **Errata-patched merge (`v4`–`v8`)**: automatically applies all 5 `v7` corrections (including moving the brown-ring complex from **Cr** to **Fe** as $[\mathrm{Fe(H_2O)_5(NO)}]^{2+}$), folds bioinorganic/isomer buckets under parent elements, and attaches `v8` workflows, isomer/IR-Raman/NMR selection rules, and $E^\circ$ redox shift charts.
+- **Study tools**: filter by linked lemma, chemical property, or search; explore **Exam Traps & Confusable Pairs** with cross-links; run the deterministic **Clue-to-Compound Practice Check**; and click **Try in Lab** to open any linked interactive SVG lab with compound presets preloaded.
+
 ## Architecture
 
 ```mermaid
 flowchart TD
-    V1["public/assets/aistudio/*.json\nCore Curriculum (v1)"] --> Hook["useCurriculum Hook\nFetch · Merge · Fallback · Retry"]
-    V2["public/assets/aistudio/icho-coord-2_*.json\nComplement Curriculum (v2)"] --> Hook
-    Hook --> App["App Shell\nSidebar Navigation (Desktop + Mobile Drawer)"]
-    Guides["src/data/lemmaGuides.ts + lemmaGuidesV2.ts\nKaTeX Explanations & Symbol Glossary"] --> Page["ConceptPage\nOne Concept Per Page"]
+    V1["public/assets/aistudio/*.json\nCore + Complement Curriculum (v1–v2)"] --> Hook["useCurriculum Hook\nFetch · Merge · Fallback · Retry"]
+    V4["public/assets/aistudio/icho-coord-3..7.json\nElement Datasets (v4–v8)"] --> AtlasHook["useElementAtlas Hook\nMerge · 5 Errata Patches · Extensions"]
+    Hook --> App["App Shell\nSidebar Navigation & Hash Routing"]
+    AtlasHook --> App
+    Guides["src/data/lemmaGuides.ts + lemmaGuidesV2.ts\nKaTeX Explanations & Symbol Glossary"] --> Page["ConceptPage\nOne Concept Per Page + Preset Banner"]
     App --> Page
+    App --> PT["PeriodicTablePage\n118-Element Grid · Filters · Clue Quiz"]
+    App --> Dossier["ElementDossierPage\nRedox SVG · Isomer Rules · Traps · Try in Lab"]
     Page --> Math["MathFormula / MathText\nKaTeX + Inline Emphasis"]
     Page --> Switch["VisualLabSwitch"]
-    Switch --> Labs["12 Interactive SVG Labs\nCoupled to Sliders & Presets"]
+    Switch --> Labs["12 Interactive SVG Labs\nPreset-Enabled Sliders"]
     Labs --> Engine["chemistryMath.ts + chemistryMathV2.ts\nPure Physics & Chemistry Equations"]
 ```
 

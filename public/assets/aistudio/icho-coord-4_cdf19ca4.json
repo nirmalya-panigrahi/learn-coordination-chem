@@ -1,0 +1,427 @@
+{
+  "schema_version": "element_keyed_olympiad_rigor_v5_deep_cuts",
+  "scope": "olympiad_deep_cuts_non_obvious_coordination_motifs",
+  "elements": {
+    "Be": {
+      "symbol": "Be",
+      "critical_compounds": [
+        {
+          "compound_id": "be4_o_oac_6",
+          "formula": "[Be4(mu4-O)(mu-O2CCH3)6]",
+          "coordination_summary": "Tetrahedral oxo-centered basic beryllium acetate cluster",
+          "identification_cues": {
+            "spectroscopy": "Sublimable molecular solid with sharp Be-O vibrational bands and no OH stretch.",
+            "magnetism": "Diamagnetic closed-shell Be2+.",
+            "reactivity": "Four Be centers bridge a central oxide while six carboxylates span the six edges."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "chelate_macrocyclic_effect",
+              "role_in_compound": "Tests cage-topology accounting where bridging carboxylates enforce a rigid mu4-O tetrahedron.",
+              "canvas_coupling_mechanism": "Maps polyhedral edge-bridging to denticity/strain constraints without invoking d-orbital LFSE.",
+              "diagnostic_signature": "Neutral volatility paired with four-coordinate Be(II) edge-bridged architecture."
+            }
+          ]
+        }
+      ]
+    },
+    "V": {
+      "symbol": "V",
+      "critical_compounds": [
+        {
+          "compound_id": "v_h2o_6_2plus",
+          "formula": "[V(H2O)6]2+",
+          "coordination_summary": "Octahedral d3 aqua ion with strong reducing power",
+          "identification_cues": {
+            "spectroscopy": "Lavender/violet three-band d-d envelope used in high-field Tanabe-Sugano checks.",
+            "magnetism": "t2g^3 (~3.8 BM), inertness comparable to Cr(III) in d3 exchange.",
+            "reactivity": "Reduces CO2/NO3- pathways in Olympiad redox-coupled coordination problems."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "ts_term_correlation",
+              "role_in_compound": "Pairs with Cr(III) as a second d3 reference to isolate Racah B and nephelauxetic scaling.",
+              "canvas_coupling_mechanism": "Shifts the 4A2g -> 4T1g(P) trajectory relative to charge-matched d3 ions.",
+              "diagnostic_signature": "Three d-d bands with lower Delta_o than isoelectronic Cr(III)."
+            },
+            {
+              "lemma_id": "lability_vs_inertness_redox",
+              "role_in_compound": "Tests whether d3 kinetic inertness persists when the redox potential is strongly negative.",
+              "canvas_coupling_mechanism": "Keeps the substitution barrier elevated while shifting the redox-gate flag.",
+              "diagnostic_signature": "Slow water exchange coupled with rapid outer-sphere electron donation."
+            }
+          ]
+        }
+      ]
+    },
+    "Cr": {
+      "symbol": "Cr",
+      "critical_compounds": [
+        {
+          "compound_id": "cr_no_h2o_5_2plus",
+          "formula": "[Cr(NO)(H2O)5]2+",
+          "coordination_summary": "Brown-ring {CrNO}7 nitrosyl complex",
+          "identification_cues": {
+            "spectroscopy": "Diagnostic NO stretching shift (Enemark-Feltham {MNO}7 notation) and intense brown CT.",
+            "magnetism": "Three unpaired electrons (S = 3/2) arising from antiferromagnetic coupling of high-spin Cr(III) to NO-.",
+            "reactivity": "Reversible thermal decomposition to NO(g) and Fe/Cr aqua species."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "antiferromagnetic_exchange",
+              "role_in_compound": "Classic non-innocent ligand trap where metal-ligand spin coupling lowers total S below naive sums.",
+              "canvas_coupling_mechanism": "Maps antiferromagnetic NO-to-metal coupling onto the exchange ladder.",
+              "diagnostic_signature": "S = 3/2 moment instead of S = 2 or S = 1 from naive electron counting."
+            },
+            {
+              "lemma_id": "synergic_pi_backbonding",
+              "role_in_compound": "Forces Enemark-Feltham counting over ambiguous oxidation-state assignment.",
+              "canvas_coupling_mechanism": "Couples pi* acceptor occupancy to vibrational frequency shifts.",
+              "diagnostic_signature": "Intermediate N-O bond order between NO+ and NO-."
+            }
+          ]
+        }
+      ]
+    },
+    "Fe": {
+      "symbol": "Fe",
+      "critical_compounds": [
+        {
+          "compound_id": "rousssin_red_salt",
+          "formula": "[Fe2(mu-RS)2(NO)4]",
+          "coordination_summary": "Roussin's red ester (binuclear {Fe(NO)2}9 nitrosyl thiolate)",
+          "identification_cues": {
+            "spectroscopy": "Strong terminal nu(NO) doublet; bridgehead thiolate modulates NO-release kinetics.",
+            "magnetism": "Diamagnetic despite odd-electron nitrosyl framing due to strong Fe-Fe/spin pairing.",
+            "reactivity": "Photochemical NO donor; converts to Roussin's black salt [Fe4S3(NO)7]-."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "synergic_pi_backbonding",
+              "role_in_compound": "Tests electron counting in bridged nitrosyl-thiolate dimers.",
+              "canvas_coupling_mechanism": "Links bridge-cleavage coordinate to NO* back-donation redistribution.",
+              "diagnostic_signature": "Diamagnetic dinuclear nitrosyl with two sharp IR NO bands."
+            },
+            {
+              "lemma_id": "antiferromagnetic_exchange",
+              "role_in_compound": "Demonstrates complete spin cancellation across a bridged iron-nitrosyl core.",
+              "canvas_coupling_mechanism": "Locks the spin manifold to a singlet baseline.",
+              "diagnostic_signature": "Silent EPR and zero Curie slope."
+            }
+          ]
+        }
+      ]
+    },
+    "Co": {
+      "symbol": "Co",
+      "critical_compounds": [
+        {
+          "compound_id": "co_co_3_no",
+          "formula": "[Co(CO)3(NO)]",
+          "coordination_summary": "Pseudotetrahedral 18-electron carbonyl nitrosyl",
+          "identification_cues": {
+            "spectroscopy": "Linear Co-N-O unit (3e donor NO+) paired with strong IR CO and NO bands.",
+            "magnetism": "Diamagnetic closed-shell d10-like 18e count.",
+            "reactivity": "Isoelectronic with [Ni(CO)4] and [Fe(CO)2(NO)2]; tests ligand-charge bookkeeping."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "synergic_pi_backbonding",
+              "role_in_compound": "Primary Olympiad trap for mixing neutral and ionic electron-counting conventions.",
+              "canvas_coupling_mechanism": "Anchors 18e conservation while shifting effective metal charge via NO+ vs NO-.",
+              "diagnostic_signature": "Linear M-N-O angle and 18e stability without metal-metal bonds."
+            }
+          ]
+        }
+      ]
+    },
+    "Ni": {
+      "symbol": "Ni",
+      "critical_compounds": [
+        {
+          "compound_id": "ni_cod_2",
+          "formula": "[Ni(eta2:eta2-C8H12)2]",
+          "coordination_summary": "Homoleptic 18-electron Ni(0) diolefin complex",
+          "identification_cues": {
+            "spectroscopy": "Yellow crystalline solid; coordinated alkene 13C NMR shifts upfield.",
+            "magnetism": "Diamagnetic d10.",
+            "reactivity": "Labile COD displacement releases reactive Ni(0) fragments for cross-coupling."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "synergic_pi_backbonding",
+              "role_in_compound": "Visualizes back-donation into two chelating diolefins without CO ligands.",
+              "canvas_coupling_mechanism": "Couples alkene pi* occupancy to coordinated C=C elongation.",
+              "diagnostic_signature": "Rapid ligand exchange with phosphines or alkenes."
+            }
+          ]
+        }
+      ]
+    },
+    "Cu": {
+      "symbol": "Cu",
+      "critical_compounds": [
+        {
+          "compound_id": "cu_tren_cl_plus",
+          "formula": "[Cu(tren)Cl]+",
+          "coordination_summary": "Trigonal-bipyramidal d9 tripodal complex",
+          "identification_cues": {
+            "spectroscopy": "Reversed d-orbital ordering (dz2 highest) flips the visible band profile relative to Oh Cu(II).",
+            "magnetism": "One unpaired electron with axial/equatorial EPR g-tensor inversion (g_perp > g_parallel).",
+            "reactivity": "Models entatic-state geometry in copper proteins."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "jt_eg_vs_t2g",
+              "role_in_compound": "Constrains d9 away from classic Oh axial elongation into a rigid trigonal-bipyramidal cage.",
+              "canvas_coupling_mechanism": "Shifts the distortion coordinate to a non-Oh basin, inverting dz2 vs dx2-y2 splitting.",
+              "diagnostic_signature": "Inverted EPR g-tensor relative to tetragonal Cu(II)."
+            },
+            {
+              "lemma_id": "chelate_macrocyclic_effect",
+              "role_in_compound": "Tetradentate tripodal ligand enforces preorganized coordination geometry.",
+              "canvas_coupling_mechanism": "Couples ring-strain/bite-angle controls to geometry retention.",
+              "diagnostic_signature": "Suppressed Jahn-Teller relaxation upon redox cycling."
+            }
+          ]
+        }
+      ]
+    },
+    "Nb": {
+      "symbol": "Nb",
+      "critical_compounds": [
+        {
+          "compound_id": "nb_f7_2minus",
+          "formula": "[NbF7]2-",
+          "coordination_summary": "7-coordinate capped trigonal-prismatic d0 fluoro complex",
+          "identification_cues": {
+            "spectroscopy": "Fluxional 19F NMR at elevated temperatures; rigid C2v/D3h splitting at low T.",
+            "magnetism": "Diamagnetic.",
+            "reactivity": "Tests Berry-like and polytopal rearrangement barriers above coordination number 6."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "sq_planar_trans_effect",
+              "role_in_compound": "Extends associative/polytopal coordinate thinking to 7-coordinate fluxional intermediates.",
+              "canvas_coupling_mechanism": "Links reaction-coordinate progress to ligand-site scrambling.",
+              "diagnostic_signature": "Coalescence of axial and equatorial 19F NMR signals."
+            }
+          ]
+        }
+      ]
+    },
+    "Mo": {
+      "symbol": "Mo",
+      "critical_compounds": [
+        {
+          "compound_id": "pmo12_o40_3minus",
+          "formula": "[PMo12O40]3-",
+          "coordination_summary": "Keggin heteropolyoxometalate cluster",
+          "identification_cues": {
+            "spectroscopy": "Intense O -> Mo LMCT; multi-electron reduction yields deep-blue heteropoly blues (IVCT).",
+            "magnetism": "Diamagnetic oxidized shell; delocalized mixed-valence paramagnetism upon reduction.",
+            "reactivity": "Reversible multi-electron storage without structural collapse."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "linkage_and_ct_spectra",
+              "role_in_compound": "Demonstrates delocalized LMCT-to-IVCT switching across an edge/corner-shared oxide cage.",
+              "canvas_coupling_mechanism": "Maps redox-gap reduction to broad near-IR/visible intervalence absorption.",
+              "diagnostic_signature": "Reversible yellow-to-deep-blue color change under mild reduction."
+            }
+          ]
+        }
+      ]
+    },
+    "Ru": {
+      "symbol": "Ru",
+      "critical_compounds": [
+        {
+          "compound_id": "ru_h2_pcyd3_cl2",
+          "formula": "[RuCl2(=CHPh)(PCy3)2]",
+          "coordination_summary": "16e square-pyramidal d6 alkylidene (Grubbs 1st-gen core)",
+          "identification_cues": {
+            "spectroscopy": "Downfield carbene proton (alpha-H) in 1H NMR; diagnostic 31P NMR singlet.",
+            "magnetism": "Diamagnetic 16e.",
+            "reactivity": "Dissociates one PCy3 to generate a 14e metallacyclobutane pathway."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "synergic_pi_backbonding",
+              "role_in_compound": "Schrock-like vs Fischer-like boundary test in a 16e Ru(II) alkylidene.",
+              "canvas_coupling_mechanism": "Tracks electron deficiency and pi-donor/acceptor balance during dissociation.",
+              "diagnostic_signature": "Selective olefin metathesis over aldehyde olefination."
+            }
+          ]
+        }
+      ]
+    },
+    "Os": {
+      "symbol": "Os",
+      "critical_compounds": [
+        {
+          "compound_id": "os_nh3_5_n2_2plus",
+          "formula": "[Os(NH3)5(N2)]2+",
+          "coordination_summary": "End-on dinitrogen complex",
+          "identification_cues": {
+            "spectroscopy": "Strong Raman/IR N-N stretch lowered far below free N2 (2331 cm^-1).",
+            "magnetism": "Diamagnetic low-spin d6.",
+            "reactivity": "Prototypes dinitrogen activation via strong 5d pi back-donation."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "synergic_pi_backbonding",
+              "role_in_compound": "Extreme pi-back-donation test showing how M -> N2* weakens a triple bond.",
+              "canvas_coupling_mechanism": "Links effective metal charge to N-N bond-order reduction.",
+              "diagnostic_signature": "Large red-shift of nu(N2) relative to gas-phase dinitrogen."
+            }
+          ]
+        }
+      ]
+    },
+    "Ir": {
+      "symbol": "Ir",
+      "critical_compounds": [
+        {
+          "compound_id": "ir_ppy_3",
+          "formula": "fac-[Ir(ppy)3]",
+          "coordination_summary": "Facial cyclometalated 5d6 triplet emitter",
+          "identification_cues": {
+            "spectroscopy": "Bright green phosphorescence from mixed MLCT/LC 3CT states; C3-symmetric NMR.",
+            "magnetism": "Diamagnetic ground state.",
+            "reactivity": "Strong M-C sigma donation shifts redox potentials negative of tris(bipyridine) analogues."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "linkage_and_ct_spectra",
+              "role_in_compound": "Cyclometalated aryl donor lowers the CT gap and boosts spin-orbit-assisted phosphorescence.",
+              "canvas_coupling_mechanism": "Couples donor-acceptor gap and heavy-atom SOC to emission efficiency.",
+              "diagnostic_signature": "High quantum-yield green emission with C3-symmetric fac isomerism."
+            }
+          ]
+        }
+      ]
+    },
+    "Pt": {
+      "symbol": "Pt",
+      "critical_compounds": [
+        {
+          "compound_id": "wolffram_red_salt",
+          "formula": "[Pt(EtNH2)4][Pt(EtNH2)4Cl2]Cl4",
+          "coordination_summary": "MX-chain mixed-valence Pt(II)/Pt(IV) coordination polymer",
+          "identification_cues": {
+            "spectroscopy": "Intense copper-red color from intervalence charge transfer along -Pt(II)-Cl-Pt(IV)-Cl- chains.",
+            "magnetism": "Diamagnetic Peierls-distorted Robin-Day Class II chain.",
+            "reactivity": "Pressure/halide tuning shifts the IVCT band and Peierls gap."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "antiferromagnetic_exchange",
+              "role_in_compound": "1D mixed-valence analogue testing localized vs delocalized charge-transfer traps.",
+              "canvas_coupling_mechanism": "Connects bridge-mediated coupling to IVCT energy and localization.",
+              "diagnostic_signature": "Strong directional optical anisotropy along the chain axis."
+            }
+          ]
+        }
+      ]
+    },
+    "Au": {
+      "symbol": "Au",
+      "critical_compounds": [
+        {
+          "compound_id": "au55_pph3_12_cl6",
+          "formula": "[Au55(PPh3)12Cl6]",
+          "coordination_summary": "Cuboctahedral quantum-sized gold cluster",
+          "identification_cues": {
+            "spectroscopy": "Discrete shell-closing optical features instead of bulk plasmon resonance.",
+            "magnetism": "Relativistic aurophilic interactions stabilize the compact core.",
+            "reactivity": "Surface phosphine/halide ligands gate cluster coalescence."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "synergic_pi_backbonding",
+              "role_in_compound": "Tests electron-counting limits beyond Jellium/Wade-Mingos rules in ligand-shell clusters.",
+              "canvas_coupling_mechanism": "Maps peripheral ligand donor count to core stability.",
+              "diagnostic_signature": "Absence of classic bulk Au(0) plasmon peak."
+            }
+          ]
+        }
+      ]
+    },
+    "Sm": {
+      "symbol": "Sm",
+      "critical_compounds": [
+        {
+          "compound_id": "sm_cp_star_2_thf_2",
+          "formula": "[Sm(eta5-C5Me5)2(THF)2]",
+          "coordination_summary": "Lanthanide(II) 4f6 organometallic reductant",
+          "identification_cues": {
+            "spectroscopy": "Deep purple-blue solution; broad 4f5 5d1 transitions override sharp f-f lines.",
+            "magnetism": "Paramagnetic 4f6 with strong J-mixing anomalies.",
+            "reactivity": "Single-electron reductant in ketyl and N2-activation Olympiad problems."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "orbital_quenching_soc",
+              "role_in_compound": "Highlights f-d configurational mixing and non-Curie J-level population in Sm(II).",
+              "canvas_coupling_mechanism": "Shifts susceptibility away from simple Lande g_J formulas.",
+              "diagnostic_signature": "Strong reducing power paired with broad visible CT/f-d bands."
+            }
+          ]
+        }
+      ]
+    },
+    "Tb": {
+      "symbol": "Tb",
+      "critical_compounds": [
+        {
+          "compound_id": "tb_pc_2_minus",
+          "formula": "[Tb(Pc)2]-",
+          "coordination_summary": "Double-decker lanthanide single-molecule magnet",
+          "identification_cues": {
+            "spectroscopy": "Sandwich N8 coordination splits 4f8 m_J sublevels strongly.",
+            "magnetism": "Magnetic hysteresis and slow relaxation of magnetization at low T.",
+            "reactivity": "Ligand-radical oxidation yields neutral [Tb(Pc)2] with altered spin coupling."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "orbital_quenching_soc",
+              "role_in_compound": "Extreme axial crystal-field splitting of a high-J 4f8 ion producing magnetic bistability.",
+              "canvas_coupling_mechanism": "Couples axial ligand field to m_J barrier height on the susceptibility view.",
+              "diagnostic_signature": "Frequency-dependent ac susceptibility peaks and hysteresis."
+            },
+            {
+              "lemma_id": "chelate_macrocyclic_effect",
+              "role_in_compound": "Two macrocycles lock an 8-coordinate antiprismatic cavity.",
+              "canvas_coupling_mechanism": "Links macrocyclic geometry to axial anisotropy.",
+              "diagnostic_signature": "High thermal stability against ligand dissociation."
+            }
+          ]
+        }
+      ]
+    },
+    "U": {
+      "symbol": "U",
+      "critical_compounds": [
+        {
+          "compound_id": "uranocene_u_cot_2",
+          "formula": "[U(eta8-C8H8)2]",
+          "coordination_summary": "Actinide(IV) 5f2 cyclooctatetraenide sandwich",
+          "identification_cues": {
+            "spectroscopy": "Green crystalline solid; planar C8H8 rings indicate f-orbital covalent overlap.",
+            "magnetism": "Temperature-independent paramagnetism (TIP) / altered 5f2 susceptibility.",
+            "reactivity": "Air-sensitive organometallic benchmark contrasting 5f covalency with ionic 4f analogues."
+          },
+          "lemma_links": [
+            {
+              "lemma_id": "synergic_pi_backbonding",
+              "role_in_compound": "Tests hapticity (eta^8) and covalent delta/phi overlap in an f-block sandwich.",
+              "canvas_coupling_mechanism": "Extends the hapticity coordinate beyond Cp rings to 8-membered aromatic ligands.",
+              "diagnostic_signature": "Eclipsed planar COT rings with low redox stability in air."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

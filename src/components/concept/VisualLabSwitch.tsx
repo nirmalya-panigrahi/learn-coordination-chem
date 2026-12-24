@@ -13,12 +13,13 @@ import {TransEffectLab} from '@/src/components/visuals/TransEffectLab';
 
 interface VisualLabSwitchProps {
   lemmaId: string;
+  presetParams?: Record<string, number | string>;
 }
 
-export function VisualLabSwitch({lemmaId}: VisualLabSwitchProps) {
+export function VisualLabSwitch({lemmaId, presetParams}: VisualLabSwitchProps) {
   switch (lemmaId) {
     case 'lft_cfse_crossover':
-      return <SpinCrossoverLab />;
+      return <SpinCrossoverLab presetParams={presetParams} />;
     case 'lft_tetrahedral_ratio':
       return <TetrahedralMorphLab />;
     case 'ts_term_correlation':
@@ -36,11 +37,11 @@ export function VisualLabSwitch({lemmaId}: VisualLabSwitchProps) {
     case 'orbital_quenching_soc':
       return <OrbitalQuenchingLab />;
     case 'antiferromagnetic_exchange':
-      return <ExchangeCouplingLab />;
+      return <ExchangeCouplingLab presetParams={presetParams} />;
     case 'chelate_macrocyclic_effect':
-      return <ChelateEffectLab />;
+      return <ChelateEffectLab presetParams={presetParams} />;
     case 'linkage_and_ct_spectra':
-      return <LinkageCTLab />;
+      return <LinkageCTLab presetParams={presetParams} />;
     default:
       return (
         <div className="bg-surface border border-rule rounded-xl p-8 text-center text-sm text-ink-muted">

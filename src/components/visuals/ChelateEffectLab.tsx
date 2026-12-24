@@ -1,11 +1,25 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {MathFormula} from '@/src/components/math/MathText';
 import {SliderControl} from '@/src/components/visuals/SliderControl';
 import {computeChelateEffect} from '@/src/utils/chemistryMathV2';
 
-export function ChelateEffectLab() {
-  const [denticity, setDenticity] = useState<number>(6);
-  const [ringStrain, setRingStrain] = useState<number>(4);
+interface ChelateEffectLabProps {
+  presetParams?: Record<string, number | string>;
+}
+
+export function ChelateEffectLab({presetParams}: ChelateEffectLabProps) {
+  const [denticity, setDenticity] = useState<number>(
+    typeof presetParams?.denticity === 'number' ? presetParams.denticity : 6
+  );
+  const [ringStrain, setRingStrain] = useState<number>(
+    typeof presetParams?.ringStrain === 'number' ? presetParams.ringStrain : 4
+  );
+
+  useEffect(() => {
+    if (!presetParams) return;
+    if (typeof presetParams.denticity === 'number') setDenticity(presetParams.denticity);
+    if (typeof presetParams.ringStrain === 'number') setRingStrain(presetParams.ringStrain);
+  }, [presetParams]);
 
   const state = computeChelateEffect(denticity, ringStrain);
 

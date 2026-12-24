@@ -3,13 +3,29 @@ import {useEffect, useMemo, useState} from 'react';
 import {ConceptPage} from '@/src/components/concept/ConceptPage';
 import {HomePage} from '@/src/components/home/HomePage';
 import {Sidebar} from '@/src/components/layout/Sidebar';
+import {ElementDossierPage} from '@/src/components/periodic/ElementDossierPage';
+import {PeriodicTablePage} from '@/src/components/periodic/PeriodicTablePage';
 import {useCurriculum} from '@/src/hooks/useCurriculum';
+import {useElementAtlas} from '@/src/hooks/useElementAtlas';
+import type {LabPreset} from '@/src/types/elements';
 import {organizeInSequence} from '@/src/utils/learningSequence';
+
+type AppView = 'home' | 'concept' | 'periodic' | 'element';
 
 export default function App() {
   const {data, loading, error, retry} = useCurriculum();
-  // null means Overview / Hero landing page
+  const {
+    atlas,
+    loading: atlasLoading,
+    error: atlasError,
+    retry: retryAtlas,
+  } = useElementAtlas();
+
+  const [activeView, setActiveView] = useState<AppView>('home');
   const [activeLemmaId, setActiveLemmaId] = useState<string | null>(null);
+  const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
+  const [selectedCompoundId, setSelectedCompoundId] = useState<string | null>(null);
+  const [activeLabPreset, setActiveLabPreset] = useState<LabPreset | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
 
   const {sections: sequencedSections, flatEntries} = useMemo(() => {
@@ -17,37 +33,90 @@ export default function App() {
     return organizeInSequence(data);
   }, [data]);
 
-  // Honor direct deep-link hashes (#lemma_id); otherwise default to Hero Overview
+  // Honor direct deep-link hashes (#lemma_id, #periodic-table, #element/Fe)
   useEffect(() => {
     if (flatEntries.length === 0) return;
-    const hashId = window.location.hash.replace('#', '');
-    if (hashId && hashId !== 'overview' && hashId !== 'top') {
-      const matched = flatEntries.find((e) => e.lemma.id === hashId);
-      if (matched) {
-        setActiveLemmaId(matched.lemma.id);
+    const hash = window.location.hash.replace('#', '');
+    if (!hash || hash === 'overview' || hash === 'top') return;
+
+    if (hash === 'periodic-table') {
+      setActiveView('periodic');
+      return;
+    }
+    if (hash.startsWith('element/')) {
+      const sym = decodeURIComponent(hash.slice('element/'.length));
+      if (sym) {
+        setSelectedSymbol(sym);
+        setActiveView('element');
+        return;
       }
+    }
+
+    const matched = flatEntries.find((e) => e.lemma.id === hash);
+    if (matched) {
+      setActiveLemmaId(matched.lemma.id);
+      setActiveView('concept');
     }
   }, [flatEntries]);
 
   const navigateHome = () => {
+    setActiveView('home');
     setActiveLemmaId(null);
+    setActiveLabPreset(null);
     if (window.location.hash !== '#overview') {
       window.history.replaceState(null, '', '#overview');
     }
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
+  const navigatePeriodicTable = () => {
+    setActiveView('periodic');
+    setActiveLemmaId(null);
+    setActiveLabPreset(null);
+    if (window.location.hash !== '#periodic-table') {
+      window.history.replaceState(null, '', '#periodic-table');
+    }
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
+  const navigateToElement = (symbol: string, compoundId?: string) => {
+    setSelectedSymbol(symbol);
+    setSelectedCompoundId(compoundId ?? null);
+    setActiveLemmaId(null);
+    setActiveView('element');
+    const nextHash = `#element/${encodeURIComponent(symbol)}`;
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', nextHash);
+    }
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
   const navigateToLemma = (lemmaId: string) => {
     setActiveLemmaId(lemmaId);
+    setActiveView('concept');
+    setActiveLabPreset((prev) => (prev?.lemmaId === lemmaId ? prev : null));
     if (window.location.hash !== `#${lemmaId}`) {
       window.history.replaceState(null, '', `#${lemmaId}`);
     }
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
+  const launchLabPreset = (preset: LabPreset) => {
+    setActiveLabPreset(preset);
+    setActiveLemmaId(preset.lemmaId);
+    setActiveView('concept');
+    if (window.location.hash !== `#${preset.lemmaId}`) {
+      window.history.replaceState(null, '', `#${preset.lemmaId}`);
+    }
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
   const activeEntry = useMemo(
-    () => (activeLemmaId ? flatEntries.find((e) => e.lemma.id === activeLemmaId) ?? null : null),
-    [flatEntries, activeLemmaId]
+    () =>
+      activeView === 'concept' && activeLemmaId
+        ? flatEntries.find((e) => e.lemma.id === activeLemmaId) ?? null
+        : null,
+    [flatEntries, activeLemmaId, activeView]
   );
 
   if (loading) {
@@ -98,23 +167,46 @@ export default function App() {
     <div id="top" className="min-h-screen bg-canvas flex flex-col lg:flex-row">
       <Sidebar
         sections={sequencedSections}
-        activeLemmaId={activeEntry?.lemma.id ?? null}
+        activeLemmaId={activeView === 'concept' ? activeEntry?.lemma.id ?? null : null}
+        isHomeActive={activeView === 'home'}
+        isPeriodicActive={activeView === 'periodic' || activeView === 'element'}
         mobileOpen={mobileNavOpen}
         onToggleMobile={() => setMobileNavOpen((v) => !v)}
         onCloseMobile={() => setMobileNavOpen(false)}
         onSelectHome={navigateHome}
+        onSelectPeriodic={navigatePeriodicTable}
         onSelectLemma={navigateToLemma}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
         <main className="flex-1">
-          {activeEntry ? (
+          {activeView === 'concept' && activeEntry ? (
             <ConceptPage
               entry={activeEntry}
               totalPages={flatEntries.length}
               prevEntry={prevEntry}
               nextEntry={nextEntry}
               onNavigate={navigateToLemma}
+              activeLabPreset={activeLabPreset}
+              onReturnToDossier={navigateToElement}
+              onClearPreset={() => setActiveLabPreset(null)}
+            />
+          ) : activeView === 'periodic' ? (
+            <PeriodicTablePage
+              atlas={atlas}
+              loading={atlasLoading}
+              error={atlasError}
+              onRetry={retryAtlas}
+              onSelectElement={navigateToElement}
+            />
+          ) : activeView === 'element' && selectedSymbol && atlas ? (
+            <ElementDossierPage
+              atlas={atlas}
+              symbol={selectedSymbol}
+              initialCompoundId={selectedCompoundId}
+              onBackToTable={navigatePeriodicTable}
+              onSelectElement={navigateToElement}
+              onLaunchLabPreset={launchLabPreset}
             />
           ) : (
             <HomePage
@@ -128,7 +220,10 @@ export default function App() {
         <footer className="border-t border-rule bg-surface mt-8">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-subtle">
             <span>CoordAtlas · Interactive Coordination Chemistry Reference</span>
-            <span className="tabular-nums">{sequencedSections.length} parts · {flatEntries.length} concept pages</span>
+            <span className="tabular-nums">
+              {sequencedSections.length} parts · {flatEntries.length} concept pages
+              {atlas ? ` · ${atlas.coveredSymbols.length} element dossiers` : ''}
+            </span>
           </div>
         </footer>
       </div>

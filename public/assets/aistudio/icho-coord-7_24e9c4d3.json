@@ -1,0 +1,186 @@
+{
+  "schema_version": "icho_coord_chem_olympiad_extensions_v8",
+  "purpose": "adds_analytical_workflows_isomer_graphs_and_electrochemical_shifts",
+  "extensions_by_compound_id": {
+    "cr_h2o_6_3plus": {
+      "experimental_workflows": [
+        {
+          "workflow_type": "jobs_method_continuous_variation",
+          "observable": "absorbance_at_lambda_max",
+          "stoichiometry_m_to_l": "1:6",
+          "isosbestic_check": true,
+          "pitfall": "Ignoring ligand background absorbance or dimerization at high total concentration."
+        },
+        {
+          "workflow_type": "redox_precipitation_conductivity",
+          "titration_probes": ["AgNO3_halide_check", "alkaline_peroxide_oxidation_to_CrO4_2minus"],
+          "expected_electrolyte_ratio": "1:3_for_chloride_salt"
+        }
+      ],
+      "isomer_graph": {
+        "point_group": "Oh",
+        "isomer_count_total": 1,
+        "chiral_isomers": [],
+        "spectroscopy_selection_rules": {
+          "ir_active_modes": ["T1u"],
+          "raman_active_modes": ["A1g", "Eg", "T2g"],
+          "mutual_exclusion_holds": true,
+          "nmr_equivalence_classes": 0
+        }
+      },
+      "electrochemical_shift": {
+        "redox_couple": "M(III)/M(II)",
+        "e0_aqua_v": -0.41,
+        "e0_complexed_v": -0.41,
+        "ligand_reference": "H2O",
+        "stabilized_oxidation_state": "Cr(III)_in_aqua_vs_Cr(II)_reducing",
+        "notes": "Aqua baseline; strong pi-acceptors (e.g., bpy or CN-) shift Cr(III)/Cr(II) more negative."
+      }
+    },
+    "co_nh3_5cl_2plus": {
+      "experimental_workflows": [
+        {
+          "workflow_type": "halide_precipitation_and_conductivity",
+          "titration_probes": ["immediate_AgNO3_cold", "post_aquation_AgNO3"],
+          "expected_moles_agcl_per_mol_complex": 2,
+          "expected_electrolyte_ratio": "1:2"
+        },
+        {
+          "workflow_type": "redox_gated_lability",
+          "reductant_probe": "Cr(II)_aq_inner_sphere",
+          "observable": "bridge_transfer_to_[Cr(H2O)5Cl]2+"
+        }
+      ],
+      "isomer_graph": {
+        "point_group": "C4v",
+        "isomer_count_total": 1,
+        "chiral_isomers": [],
+        "spectroscopy_selection_rules": {
+          "ir_active_modes": ["A1", "E"],
+          "raman_active_modes": ["A1", "B1", "B2", "E"],
+          "mutual_exclusion_holds": false,
+          "nmr_equivalence_classes": 2
+        }
+      },
+      "electrochemical_shift": {
+        "redox_couple": "Co(III)/Co(II)",
+        "e0_aqua_v": 1.82,
+        "e0_complexed_v": 0.1,
+        "ligand_reference": "NH3_series_reference",
+        "stabilized_oxidation_state": "Co(III)",
+        "notes": "Nitrogen/amine donors drop Co(III)/Co(II) by ~1.7 V relative to [Co(H2O)6]3+/2+, reversing oxidant strength."
+      }
+    },
+    "cis_pt_nh3_2cl2": {
+      "experimental_workflows": [
+        {
+          "workflow_type": "kurnakov_thiourea_test",
+          "reagent": "excess_thiourea_tu",
+          "observable": "cis_gives_[Pt(tu)4]Cl2_vs_trans_gives_[Pt(NH3)2(tu)2]Cl2"
+        }
+      ],
+      "isomer_graph": {
+        "point_group": "C2v",
+        "isomer_count_total": 2,
+        "geometric_counterpart": "trans-[Pt(NH3)2Cl2]",
+        "chiral_isomers": [],
+        "spectroscopy_selection_rules": {
+          "ir_active_pt_cl_bands": 2,
+          "raman_active_pt_cl_bands": 2,
+          "mutual_exclusion_holds": false,
+          "nmr_equivalence_classes": 1
+        }
+      },
+      "electrochemical_shift": {
+        "redox_couple": "Pt(IV)/Pt(II)",
+        "e0_aqua_v": null,
+        "e0_complexed_v": 0.73,
+        "ligand_reference": "Cl_and_NH3_square_planar",
+        "stabilized_oxidation_state": "Pt(II)",
+        "notes": "Square-planar d8 stabilization keeps Pt(II) favored over octahedral Pt(IV) unless oxidized by Cl2/H2O2."
+      }
+    },
+    "fe_edta_masking": {
+      "experimental_workflows": [
+        {
+          "workflow_type": "edta_conditional_titration",
+          "requires_alpha_y4_minus": true,
+          "competing_equilibria": ["Fe(OH)3_precipitation", "ligand_protonation_H_nY"],
+          "masking_rule": "Prevent hydroxide formation by buffering pH within the conditional stability window."
+        }
+      ],
+      "isomer_graph": {
+        "point_group": "C2v",
+        "isomer_count_total": 2,
+        "enantiomer_pairs": [["Delta-[Fe(EDTA)]-", "Lambda-[Fe(EDTA)]-"]],
+        "spectroscopy_selection_rules": {
+          "ir_active_modes": ["carboxylate_asymmetric_sym_pair"],
+          "mutual_exclusion_holds": false,
+          "nmr_equivalence_classes": 0
+        }
+      },
+      "electrochemical_shift": {
+        "redox_couple": "Fe(III)/Fe(II)",
+        "e0_aqua_v": 0.77,
+        "e0_complexed_v": 0.12,
+        "ligand_reference": "EDTA4-",
+        "stabilized_oxidation_state": "Fe(III)",
+        "notes": "Hard carboxylate/amine chelation lowers E0 by ~0.65 V vs [Fe(H2O)6]3+/2+."
+      }
+    },
+    "pb_edta_2minus": {
+      "experimental_workflows": [
+        {
+          "workflow_type": "complexometric_back_titration",
+          "requires_alpha_y4_minus": true,
+          "indicator_coupling": "metallochromic_dye_displacement",
+          "competing_equilibria": ["Pb(OH)2_solubility", "sulfate_interference"]
+        }
+      ],
+      "isomer_graph": {
+        "point_group": "Cs_hemidirected",
+        "isomer_count_total": 1,
+        "chiral_isomers": [],
+        "spectroscopy_selection_rules": {
+          "mutual_exclusion_holds": false,
+          "nmr_equivalence_classes": 1
+        }
+      },
+      "electrochemical_shift": {
+        "redox_couple": "Pb(II)/Pb(0)",
+        "e0_aqua_v": -0.13,
+        "e0_complexed_v": -0.68,
+        "ligand_reference": "EDTA4-",
+        "stabilized_oxidation_state": "Pb(II)",
+        "notes": "Strong chelation shifts cathodic deposition/reduction strongly negative."
+      }
+    },
+    "co_nh3_5_no2_vs_ono": {
+      "experimental_workflows": [
+        {
+          "workflow_type": "thermal_linkage_isomerization_kinetics",
+          "observable": "first_order_uv_vis_shift_ONO_to_NO2",
+          "activation_diagnostic": "intramolecular_rearrangement_vs_dissociation"
+        }
+      ],
+      "isomer_graph": {
+        "point_group": "C4v",
+        "isomer_count_total": 2,
+        "linkage_pairs": [["[Co(NH3)5(NO2)]2+", "[Co(NH3)5(ONO)]2+"]],
+        "chiral_isomers": [],
+        "spectroscopy_selection_rules": {
+          "ir_diagnostics": ["nu_as_NO2", "nu_s_NO2", "Co-N_vs_Co-O_fingerprints"],
+          "mutual_exclusion_holds": false
+        }
+      },
+      "electrochemical_shift": {
+        "redox_couple": "Co(III)/Co(II)",
+        "e0_aqua_v": 1.82,
+        "e0_complexed_v": 0.15,
+        "ligand_reference": "NH3_plus_NO2_or_ONO",
+        "stabilized_oxidation_state": "Co(III)",
+        "notes": "Both isomers remain inert d6 Co(III) in ground state; donor atom alters optical gap more than gross redox class."
+      }
+    }
+  }
+}

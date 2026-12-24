@@ -59,6 +59,8 @@ export const LEARNING_SEQUENCE: SequenceChapter[] = [
   },
 ];
 
+export const SEQUENCE_ORDER: string[] = LEARNING_SEQUENCE.flatMap((chapter) => chapter.lemmaIds);
+
 export const SEQUENCE_CONNECTIONS: Record<string, SequenceConnection> = {
   lft_cfse_crossover: {
     fromPrev: 'Foundation: start with how an octahedral field splits $d$ orbitals into $t_{2g}$ and $e_g$.',

@@ -1,0 +1,274 @@
+{
+  "schema_version": "icho_coord_chem_patch_and_rigor_v7",
+  "purpose": "fixes_audit_errata_and_adds_registry_analytics_3d_presets_and_distractors",
+  "lemmas_by_id": {
+    "lft_cfse_crossover": {
+      "title": "Strong-Field vs Weak-Field Crossover & Pairing Invariants",
+      "primary_invariant": "n(t2g) + n(eg) = n; crossover when Delta_o = Pi_eff"
+    },
+    "lft_tetrahedral_ratio": {
+      "title": "Tetrahedral-to-Octahedral Splitting & Inversion Symmetry Loss",
+      "primary_invariant": "Delta_t ~ (4/9) * Delta_o; absent inversion center relaxes Laporte rule"
+    },
+    "ts_term_correlation": {
+      "title": "Free-Ion Term Splitting & Tanabe-Sugano Trajectory Tracking",
+      "primary_invariant": "Microstate count C(10, n) and spin multiplicity conserved off crossover lines"
+    },
+    "nephelauxetic_racah_shift": {
+      "title": "Nephelauxetic Effect & Covalency-Driven B Reduction",
+      "primary_invariant": "beta = B_complex / B_free <= 1"
+    },
+    "jt_eg_vs_t2g": {
+      "title": "Jahn-Teller Distortion Coordinates & Vibronic Traps",
+      "primary_invariant": "Barycenter energy conserved along Q_theta and Q_epsilon"
+    },
+    "synergic_pi_backbonding": {
+      "title": "Dewar-Chatt-Duncanson Coupling & 18-Electron Boundaries",
+      "primary_invariant": "Net M-L bond order rises with mutual sigma donation and pi* back-donation"
+    },
+    "orbital_quenching_soc": {
+      "title": "Orbital Angular Momentum Quenching & Spin-Orbit Coupling",
+      "primary_invariant": "Spin-only holds for quenched A/E states; 4f follows Lande g_J"
+    },
+    "antiferromagnetic_exchange": {
+      "title": "Superexchange, Bleaney-Bowers Singlets & Mixed-Valence Traps",
+      "primary_invariant": "H = -2J * S1 . S2; negative J lowers ground-state chi*T as T -> 0"
+    },
+    "chelate_macrocyclic_effect": {
+      "title": "Entropic vs Enthalpic Chelation & Preorganization Boundaries",
+      "primary_invariant": "Delta_G_o = -RT * ln(beta) across donor-equivalent equilibria"
+    },
+    "linkage_and_ct_spectra": {
+      "title": "Ambidentate Linkage Isomerism & Laporte-Allowed CT Dominance",
+      "primary_invariant": "Empirical formula conserved across linkage isomers; CT bypasses Laporte rule"
+    },
+    "sq_planar_trans_effect": {
+      "title": "Associative Square-Planar Substitution & Trans-Effect Ordering",
+      "primary_invariant": "Stereochemical retention across 16e -> 18e TBP -> 16e path"
+    },
+    "lability_vs_inertness_redox": {
+      "title": "Lability, Taube Electron Transfer & Reorganization Coupling",
+      "primary_invariant": "Charge and stoichiometry conserved across precursor -> redox -> successor"
+    }
+  },
+  "errata_patches": [
+    {
+      "replaces_compound_id": "rousssin_red_salt",
+      "corrected_compound_id": "roussin_red_salt_dianion",
+      "formula": "K2[Fe2(mu-S)2(NO)4]",
+      "distinction_note": "Roussin's red salt is the sulfide-bridged dianion [Fe2(mu-S)2(NO)4]2-; neutral alkylated derivatives [Fe2(mu-SR)2(NO)4] are Roussin's red esters.",
+      "enemark_feltham_notation": "{Fe(NO)2}9 per iron center",
+      "confusable_with": ["fe_brown_ring_no", "roussin_black_salt_anion"]
+    },
+    {
+      "replaces_compound_id": "cr_no_h2o_5_2plus",
+      "corrected_compound_id": "fe_brown_ring_no",
+      "formula": "[Fe(H2O)5(NO)]2+",
+      "distinction_note": "Classic qualitative brown-ring test complex is iron ({FeNO}7, high-spin Fe(III) antiferromagnetically coupled to NO-, net S = 3/2), not chromium.",
+      "enemark_feltham_notation": "{FeNO}7",
+      "confusable_with": ["roussin_red_salt_dianion", "co_co_3_no"]
+    },
+    {
+      "replaces_compound_id": "ru_h2_pcyd3_cl2",
+      "corrected_compound_id": "grubbs_gen1_ru_alkylidene",
+      "formula": "[RuCl2(=CHPh)(PCy3)2]",
+      "distinction_note": "Fixes typo 'pcyd3' to 'PCy3' and clarifies 16-electron square-pyramidal geometry.",
+      "confusable_with": ["ta_cp2_me_ch2", "wilkinson_catalyst"]
+    },
+    {
+      "replaces_compound_id": "y_h2o_8_3plus",
+      "corrected_compound_id": "y_h2o_8_3plus",
+      "electron_count_clarification": "d0 metal center (0 d electrons); 16 total donated electrons from eight neutral H2O sigma donors.",
+      "confusable_with": ["la_h2o_9_3plus", "sc_h2o_6_3plus"]
+    },
+    {
+      "replaces_compound_id": "te_f6_and_te_cl6_2minus",
+      "corrected_compound_id": "te_cl6_2minus",
+      "formula": "[TeCl6]2-",
+      "distinction_note": "Retains regular Oh symmetry in the solid state due to a stereochemically inactive 5s2 pair (large a1g*-to-t1u* energy separation in MO theory rather than naive VSEPR).",
+      "confusable_with": ["sn_cl6_2minus", "sb_f6_minus"]
+    }
+  ],
+  "missing_motifs_and_analytics": {
+    "K": {
+      "symbol": "K",
+      "critical_compounds": [
+        {
+          "compound_id": "k_18_crown_6_plus",
+          "formula": "[K(18-crown-6)]+",
+          "coordination_summary": "Size-matched macrocyclic alkali-metal complex",
+          "point_group": "D3d",
+          "coordination_number": 6,
+          "numeric_anchors": {
+            "mu_eff_bm": [0.0, 0.0],
+            "cavity_diameter_pm": [260, 320],
+            "k_plus_diameter_pm": 276
+          },
+          "counterion_and_solubility_tests": {
+            "conductivity": "1:1 electrolyte in organic solvents",
+            "precipitation_behavior": "Solubilizes KMnO4 in benzene ('purple benzene') by sequestering K+ in the lipophilic crown ring."
+          },
+          "3d_canvas_presets": {
+            "geometry_basis": "D4h",
+            "denticity_slider": 6,
+            "ring_strain_slider": 2
+          },
+          "confusable_with": ["pb_edta_2minus", "ga_dota_imaging"],
+          "lemma_links": [
+            {
+              "lemma_id": "chelate_macrocyclic_effect",
+              "role_in_compound": "Demonstrates size-selective macrocyclic preorganization for s-block ions where LFSE is zero.",
+              "canvas_coupling_mechanism": "Maps ring cavity radius against ionic diameter to maximize log K.",
+              "diagnostic_signature": "Sharp selectivity peak for K+ over smaller Na+ or larger Cs+."
+            }
+          ]
+        }
+      ]
+    },
+    "Fe": {
+      "symbol": "Fe",
+      "critical_compounds": [
+        {
+          "compound_id": "roussin_black_salt_anion",
+          "formula": "[Fe4(mu3-S)3(NO)7]-",
+          "coordination_summary": "Trigonal-pyramidal C3v iron-sulfur-nitrosyl cluster",
+          "point_group": "C3v",
+          "coordination_number": 4,
+          "numeric_anchors": {
+            "mu_eff_bm": [0.0, 0.0],
+            "enemark_feltham": "1 apical {Fe(NO)}7 + 3 basal {Fe(NO)2}9"
+          },
+          "counterion_and_solubility_tests": {
+            "conductivity": "1:1 electrolyte with alkali/ammonium counterions",
+            "precipitation_behavior": "Dark black-violet crystals; releases NO under oxidative or photolytic conditions."
+          },
+          "3d_canvas_presets": {
+            "geometry_basis": "C3v_bridged",
+            "exchange_j_slider": -350
+          },
+          "confusable_with": ["roussin_red_salt_dianion", "fe4s4_ferredoxin"],
+          "lemma_links": [
+            {
+              "lemma_id": "antiferromagnetic_exchange",
+              "role_in_compound": "Cancels unpaired spins across an asymmetric sulfur-bridged tetrahedral-like iron cage.",
+              "canvas_coupling_mechanism": "Locks net ground spin to zero across four coupled centers.",
+              "diagnostic_signature": "Diamagnetic cluster despite multiple odd-electron Enemark-Feltham units."
+            }
+          ]
+        },
+        {
+          "compound_id": "fe_edta_masking",
+          "formula": "[Fe(EDTA)]-",
+          "coordination_summary": "7-coordinate pentagonal-bipyramidal/monocapped high-spin Fe(III) chelate",
+          "point_group": "C2v",
+          "coordination_number": 7,
+          "numeric_anchors": {
+            "mu_eff_bm": [5.85, 5.95],
+            "log_beta_approx": 25.1
+          },
+          "counterion_and_solubility_tests": {
+            "conductivity": "1:1 anionic complex",
+            "precipitation_behavior": "Masks Fe3+ against hydroxide precipitation up to moderately alkaline pH; controlled by alpha_Y4-."
+          },
+          "3d_canvas_presets": {
+            "geometry_basis": "Oh",
+            "denticity_slider": 6,
+            "delta_o_slider": 11000
+          },
+          "confusable_with": ["pb_edta_2minus", "mn_h2o_6_2plus"],
+          "lemma_links": [
+            {
+              "lemma_id": "chelate_macrocyclic_effect",
+              "role_in_compound": "Anchors pH-dependent conditional-constant masking in complexometric titrations.",
+              "canvas_coupling_mechanism": "Links protonation equilibria of EDTA to effective formation constant drop at low pH.",
+              "diagnostic_signature": "High-spin d5 ~5.9 BM chelate that resists Fe(OH)3 precipitation."
+            }
+          ]
+        }
+      ]
+    },
+    "Zn": {
+      "symbol": "Zn",
+      "critical_compounds": [
+        {
+          "compound_id": "mof_5_zn4o_bdc3",
+          "formula": "[Zn4(mu4-O)(BDC)3]_n (MOF-5)",
+          "coordination_summary": "Reticular porous coordination polymer with oxo-centered Zn4O SBU",
+          "point_group": "Td_node_cubic_lattice",
+          "coordination_number": 4,
+          "numeric_anchors": {
+            "mu_eff_bm": [0.0, 0.0],
+            "valence_d_count": 10
+          },
+          "counterion_and_solubility_tests": {
+            "conductivity": "Neutral insoluble framework",
+            "precipitation_behavior": "Moisture-sensitive node hydrolysis collapses permanent porosity."
+          },
+          "3d_canvas_presets": {
+            "geometry_basis": "Td",
+            "denticity_slider": 2
+          },
+          "confusable_with": ["be4_o_oac_6", "zn_d10_complexes"],
+          "lemma_links": [
+            {
+              "lemma_id": "chelate_macrocyclic_effect",
+              "role_in_compound": "Extends bridging-carboxylate node chemistry from molecular basic beryllium acetate into 3D extended frameworks.",
+              "canvas_coupling_mechanism": "Couples tetrahedral node rigidity to bridging dicarboxylate linker spacing.",
+              "diagnostic_signature": "Isoreticular cubic pore structure built from Td Zn4O clusters."
+            }
+          ]
+        }
+      ]
+    },
+    "Co": {
+      "symbol": "Co",
+      "critical_compounds": [
+        {
+          "compound_id": "co_nh3_4_cl2_plus_hydration_pair",
+          "formula": "[Co(NH3)5Cl]Cl2 vs [Co(NH3)5(H2O)]Cl3",
+          "coordination_summary": "Ionization/coordination-sphere diagnostic pair",
+          "point_group": "C4v",
+          "coordination_number": 6,
+          "numeric_anchors": {
+            "mu_eff_bm": [0.0, 0.0],
+            "agcl_moles_precipitated": [2, 3]
+          },
+          "counterion_and_solubility_tests": {
+            "conductivity": "1:2 electrolyte (3 ions) vs 1:3 electrolyte (4 ions)",
+            "precipitation_behavior": "Immediate AgNO3 titration yields 2 mol AgCl vs 3 mol AgCl per formula unit."
+          },
+          "3d_canvas_presets": {
+            "geometry_basis": "Oh",
+            "delta_o_slider": 22000
+          },
+          "confusable_with": ["co_nh3_5_no2_vs_ono", "cr_h2o_6_3plus"],
+          "lemma_links": [
+            {
+              "lemma_id": "lability_vs_inertness_redox",
+              "role_in_compound": "Inert low-spin d6 Co(III) traps inner-sphere chloride so rapid Ag+ only precipitates outer-sphere counterions.",
+              "canvas_coupling_mechanism": "Freezes inner-sphere leaving-group barrier during outer-sphere metathesis.",
+              "diagnostic_signature": "Stoichiometric AgCl precipitation distinguishes inner- from outer-sphere halides."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "boundary_unit_tests": [
+    {
+      "test_id": "d0_no_dd_transitions",
+      "assert_compounds": ["mno4_minus", "cr_o4_2minus", "tco4_minus", "ti_cp2_cl2", "oso4"],
+      "expected_behavior": "d_d_oscillator_strength == 0; visible_color_source == 'LMCT'"
+    },
+    {
+      "test_id": "d8_oh_no_crossover",
+      "assert_compounds": ["ni_h2o_6_2plus"],
+      "expected_behavior": "spin_state_in_strict_Oh == 'high_spin_S1'; pairing_requires_D4h_distortion == true"
+    },
+    {
+      "test_id": "4f_lande_overrides_spin_only",
+      "assert_compounds": ["nd_yag_3plus", "yb_3plus_4f13", "eu_beta_diketonate"],
+      "expected_behavior": "magnetic_model == 'Lande_gJ_or_J_mixing'; spin_only_error_flag == true"
+    }
+  ]
+}

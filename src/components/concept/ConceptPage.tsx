@@ -1,8 +1,10 @@
-import {AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Compass, ShieldCheck} from 'lucide-react';
+import {AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Compass, RotateCcw, ShieldCheck} from 'lucide-react';
 import {VisualLabSwitch} from '@/src/components/concept/VisualLabSwitch';
 import {MathFormula, MathText} from '@/src/components/math/MathText';
 import {LEMMA_GUIDES} from '@/src/data/lemmaGuides';
 import type {FlattenedLemmaEntry} from '@/src/types/curriculum';
+import type {LabPreset} from '@/src/types/elements';
+import {formatFormulaToLatex} from '@/src/utils/formulaFormat';
 import {SEQUENCE_CONNECTIONS} from '@/src/utils/learningSequence';
 
 interface ConceptPageProps {
@@ -11,12 +13,25 @@ interface ConceptPageProps {
   prevEntry: FlattenedLemmaEntry | null;
   nextEntry: FlattenedLemmaEntry | null;
   onNavigate: (lemmaId: string) => void;
+  activeLabPreset?: LabPreset | null;
+  onReturnToDossier?: (symbol: string, compoundId: string) => void;
+  onClearPreset?: () => void;
 }
 
-export function ConceptPage({entry, totalPages, prevEntry, nextEntry, onNavigate}: ConceptPageProps) {
+export function ConceptPage({
+  entry,
+  totalPages,
+  prevEntry,
+  nextEntry,
+  onNavigate,
+  activeLabPreset,
+  onReturnToDossier,
+  onClearPreset,
+}: ConceptPageProps) {
   const {lemma, sectionTitle, index} = entry;
   const guide = LEMMA_GUIDES[lemma.id];
   const connection = SEQUENCE_CONNECTIONS[lemma.id];
+  const matchingPreset = activeLabPreset?.lemmaId === lemma.id ? activeLabPreset : null;
 
   const invariants = guide?.invariantsMath ?? lemma.key_invariants;
   const boundaries = guide?.boundaryLimitsMath ?? lemma.degenerate_and_boundary_limits;
@@ -53,8 +68,45 @@ export function ConceptPage({entry, totalPages, prevEntry, nextEntry, onNavigate
       </header>
 
       {/* Primary Interactive Graphic Stage */}
-      <section aria-label="Interactive concept graphic" className="space-y-2">
-        <VisualLabSwitch lemmaId={lemma.id} />
+      <section aria-label="Interactive concept graphic" className="space-y-3">
+        {matchingPreset && (
+          <div className="bg-cobalt-soft/45 border border-sky-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5 text-sm">
+              <p className="font-semibold text-ink">
+                Loaded preset:{' '}
+                <span className="text-cobalt">
+                  <MathFormula latex={formatFormulaToLatex(matchingPreset.formula)} />
+                </span>
+              </p>
+              {matchingPreset.note && (
+                <p className="text-xs text-ink-muted leading-relaxed">{matchingPreset.note}</p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {onReturnToDossier && (
+                <button
+                  type="button"
+                  onClick={() => onReturnToDossier(matchingPreset.elementSymbol, matchingPreset.compoundId)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg border border-sky-200 bg-surface text-ink text-xs font-semibold hover:bg-surface-subtle transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Back to {matchingPreset.elementSymbol} Dossier</span>
+                </button>
+              )}
+              {onClearPreset && (
+                <button
+                  type="button"
+                  onClick={onClearPreset}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg text-ink-muted hover:text-ink text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Dismiss</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+        <VisualLabSwitch lemmaId={lemma.id} presetParams={matchingPreset?.params} />
       </section>
 
       {/* Key Mathematical Terms Glossary (Hairline-divided, clean unboxed look) */}

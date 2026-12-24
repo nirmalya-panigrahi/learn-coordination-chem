@@ -1,10 +1,23 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {MathFormula} from '@/src/components/math/MathText';
 import {SliderControl} from '@/src/components/visuals/SliderControl';
 import {bleaneyBowersChiT, computeExchangeCoupling} from '@/src/utils/chemistryMathV2';
 
-export function ExchangeCouplingLab() {
-  const [jValue, setJValue] = useState<number>(-150);
+interface ExchangeCouplingLabProps {
+  presetParams?: Record<string, number | string>;
+}
+
+export function ExchangeCouplingLab({presetParams}: ExchangeCouplingLabProps) {
+  const [jValue, setJValue] = useState<number>(
+    typeof presetParams?.jValue === 'number' ? presetParams.jValue : -150
+  );
+
+  useEffect(() => {
+    if (typeof presetParams?.jValue === 'number') {
+      setJValue(presetParams.jValue);
+    }
+  }, [presetParams]);
+
   const state = computeExchangeCoupling(jValue);
 
   // Build Bleaney-Bowers chi_M * T curve from 10 K to 400 K
