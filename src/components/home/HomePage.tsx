@@ -57,18 +57,12 @@ export function HomePage({sections, totalPages, onSelectLemma}: HomePageProps) {
       {/* Hero Section (Balanced 2-Column Split) */}
       <section aria-label="Course overview hero" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
         <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
-          <p className="text-xs font-medium text-ink-subtle flex flex-wrap items-center gap-x-2">
-            <span>Coordination Chemistry Atlas</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">{sections.length} parts · {totalPages} visual pages</span>
-          </p>
-
           <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.08]">
             From basic orbital splitting to full Olympiad mastery
           </h1>
 
           <p className="text-base sm:text-[17px] text-ink-muted leading-[1.72] max-w-[58ch]">
-            Learn coordination chemistry one central concept at a time. Start with the foundational ideas below, then walk step by step through <strong className="font-semibold text-ink">{totalPages} interactive visual pages</strong> uniting geometry, spectra, magnetism, and reaction mechanisms.
+            When surrounding molecules latch onto a metal atom, they reshape its electrons—giving gems their color, materials their magnetism, and catalysts their speed. Each page here unpacks one piece of that idea visually, building step by step from simple shapes to real-world behavior.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-1">

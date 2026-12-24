@@ -28,7 +28,7 @@ export function ConceptPage({
   onReturnToDossier,
   onClearPreset,
 }: ConceptPageProps) {
-  const {lemma, sectionTitle, index} = entry;
+  const {lemma} = entry;
   const guide = LEMMA_GUIDES[lemma.id];
   const connection = SEQUENCE_CONNECTIONS[lemma.id];
   const matchingPreset = activeLabPreset?.lemmaId === lemma.id ? activeLabPreset : null;
@@ -42,14 +42,6 @@ export function ConceptPage({
     <article className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-12">
       {/* Focused Single-Concept Hero Header */}
       <header className="max-w-4xl space-y-4">
-        <p className="text-xs font-medium text-ink-subtle flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span>{sectionTitle}</span>
-          <span aria-hidden="true">·</span>
-          <span className="font-mono tabular-nums">
-            Step {String(index + 1).padStart(2, '0')} of {totalPages}
-          </span>
-        </p>
-
         <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-tight text-ink leading-[1.12]">
           {guide?.pageHeadline ?? lemma.title}
         </h1>

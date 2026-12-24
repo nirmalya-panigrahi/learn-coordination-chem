@@ -126,13 +126,6 @@ export function PeriodicTablePage({
       {/* Page Header */}
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-rule pb-6">
         <div className="space-y-2 max-w-2xl">
-          <p className="text-xs font-medium text-ink-subtle flex flex-wrap items-center gap-x-2">
-            <span>Element Atlas</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">
-              {atlas.coveredSymbols.length} covered elements · {atlas.allCompounds.length} complexes
-            </span>
-          </p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink leading-tight">
             Interactive Periodic Table
           </h1>

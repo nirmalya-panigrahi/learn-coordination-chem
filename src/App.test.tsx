@@ -52,7 +52,7 @@ describe('App integration flows (curriculum sequence, periodic table, dossiers, 
     expect(fetchMock.mock.calls[0][0]).toMatch(
       /\/assets\/aistudio\/inchogemini-code-1797956690478_7b1214ed\.json$/
     );
-    expect(screen.getAllByText(/4 parts · 12 concept pages/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', {name: /Four Basics Before You Begin/i})).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', {name: /Metal Ion/i}));
@@ -81,7 +81,7 @@ describe('App integration flows (curriculum sequence, periodic table, dossiers, 
     await waitFor(() => {
       expect(screen.getByRole('heading', {name: /Interactive Periodic Table/i})).toBeInTheDocument();
     });
-    expect(screen.getByText(/51 covered elements · 89 complexes/i)).toBeInTheDocument();
+    expect(screen.getByText(/Showing all 51 covered elements/i)).toBeInTheDocument();
 
     // Filter to Redox Data and verify live count narrows
     await user.click(screen.getByRole('button', {name: /Redox Data/i}));

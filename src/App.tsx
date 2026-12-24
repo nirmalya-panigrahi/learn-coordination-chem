@@ -216,16 +216,6 @@ export default function App() {
             />
           )}
         </main>
-
-        <footer className="border-t border-rule bg-surface mt-8">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-subtle">
-            <span>CoordAtlas · Interactive Coordination Chemistry Reference</span>
-            <span className="tabular-nums">
-              {sequencedSections.length} parts · {flatEntries.length} concept pages
-              {atlas ? ` · ${atlas.coveredSymbols.length} element dossiers` : ''}
-            </span>
-          </div>
-        </footer>
       </div>
     </div>
   );
