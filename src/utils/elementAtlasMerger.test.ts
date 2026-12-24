@@ -114,4 +114,12 @@ describe('Periodic table metadata & element atlas merger (v4–v8)', () => {
     expect(formatPointGroupLatex('D4h')).toBe('D_{4h}');
     expect(formatPointGroupLatex(undefined)).toBe('');
   });
+
+  it('provides an explicit consistent SVG diagram spec for all 89 complexes', async () => {
+    const {COMPOUND_DIAGRAMS} = await import('@/src/components/periodic/compoundDiagrams/diagramSpecs');
+    const missing = atlas.allCompounds
+      .map((c) => c.compoundId)
+      .filter((id) => !COMPOUND_DIAGRAMS[id]);
+    expect(missing).toEqual([]);
+  });
 });

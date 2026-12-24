@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {MathFormula} from '@/src/components/math/MathText';
+import {CompoundDiagram} from '@/src/components/periodic/compoundDiagrams/CompoundDiagram';
 import {RedoxShiftChart} from '@/src/components/periodic/RedoxShiftChart';
 import {LEMMA_GUIDES} from '@/src/data/lemmaGuides';
 import type {CompoundRecord, ElementAtlasData, LabPreset} from '@/src/types/elements';
@@ -175,56 +176,62 @@ export function ElementDossierPage({
 
       {/* Active Complex Spotlight */}
       <section aria-label="Selected coordination complex overview" className="bg-surface border border-rule rounded-xl p-6 sm:p-7 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-rule pb-5">
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-ink-subtle flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>{compound.categoryLabel ?? 'Flagship Complex'}</span>
-              {compound.pointGroup && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    Point group <MathFormula latex={formatPointGroupLatex(compound.pointGroup)} />
-                  </span>
-                </>
-              )}
-              {typeof compound.coordinationNumber === 'number' && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">CN = {compound.coordinationNumber}</span>
-                </>
-              )}
-              {compound.enemarkFelthamNotation && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono">{compound.enemarkFelthamNotation}</span>
-                </>
-              )}
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink overflow-x-auto">
-              <MathFormula latex={compound.formulaLatex} />
-            </h2>
-            <p className="text-[15px] text-ink-muted leading-relaxed max-w-[68ch]">
-              {compound.coordinationSummary}
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch border-b border-rule pb-6">
+          <div className="lg:col-span-7 flex flex-col justify-between gap-5">
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-ink-subtle flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>{compound.categoryLabel ?? 'Flagship Complex'}</span>
+                {compound.pointGroup && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      Point group <MathFormula latex={formatPointGroupLatex(compound.pointGroup)} />
+                    </span>
+                  </>
+                )}
+                {typeof compound.coordinationNumber === 'number' && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">CN = {compound.coordinationNumber}</span>
+                  </>
+                )}
+                {compound.enemarkFelthamNotation && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono">{compound.enemarkFelthamNotation}</span>
+                  </>
+                )}
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink overflow-x-auto">
+                <MathFormula latex={compound.formulaLatex} />
+              </h2>
+              <p className="text-[15px] text-ink-muted leading-relaxed max-w-[68ch]">
+                {compound.coordinationSummary}
+              </p>
+            </div>
+
+            {/* Quantitative Numeric Anchors */}
+            {anchorEntries.length > 0 && (
+              <div className="space-y-2.5">
+                <h3 className="text-xs font-semibold text-ink-subtle">Quantitative Reference Anchors</h3>
+                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {anchorEntries.map(([key, val]) => (
+                    <div key={key} className="bg-canvas rounded-lg px-3 py-2 border border-rule/80">
+                      <dt className="text-[10.5px] font-medium text-ink-subtle">{formatAnchorKey(key)}</dt>
+                      <dd className="text-xs font-mono font-semibold text-ink tabular-nums mt-0.5 break-words">
+                        {formatAnchorValue(val)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-5">
+            <CompoundDiagram compound={compound} />
           </div>
         </div>
-
-        {/* Quantitative Numeric Anchors */}
-        {anchorEntries.length > 0 && (
-          <div className="space-y-3">
-            <h3 className="text-xs font-semibold text-ink-subtle">Quantitative Reference Anchors</h3>
-            <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {anchorEntries.map(([key, val]) => (
-                <div key={key} className="bg-canvas rounded-lg px-3.5 py-2.5 border border-rule/80">
-                  <dt className="text-[11px] font-medium text-ink-subtle">{formatAnchorKey(key)}</dt>
-                  <dd className="text-sm font-mono font-semibold text-ink tabular-nums mt-0.5 break-words">
-                    {formatAnchorValue(val)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
 
         {/* Identification Cues */}
         {(compound.identificationCues.spectroscopy ||

@@ -33,6 +33,7 @@ A calm, learning-friendly interactive web atlas for **IChO-level coordination ch
 - **Full 118-element IUPAC grid** highlighting **51 covered elements** (dimming uncovered ones) with a responsive mobile **List view**.
 - **Errata-patched merge (`v4`–`v8`)**: automatically applies all 5 `v7` corrections (including moving the brown-ring complex from **Cr** to **Fe** as $[\mathrm{Fe(H_2O)_5(NO)}]^{2+}$), folds bioinorganic/isomer buckets under parent elements, and attaches `v8` workflows, isomer/IR-Raman/NMR selection rules, and $E^\circ$ redox shift charts.
 - **Study tools**: filter by linked lemma, chemical property, or search; explore **Exam Traps & Confusable Pairs** with cross-links; run the deterministic **Clue-to-Compound Practice Check**; and click **Try in Lab** to open any linked interactive SVG lab with compound presets preloaded.
+- **Unified SVG structure diagrams**: every one of the **89 flagship complexes** renders a consistent, offline-ready vector geometry schematic inside its Element Dossier with color-coded donor atoms (`N/O/F`, `Cl/I/S/P`, `C/π/H`), bond-order/Jahn-Teller annotations, and geometry captions.
 
 ## Architecture
 
