@@ -9,7 +9,7 @@ import {
   Microscope,
 } from 'lucide-react';
 import {useEffect, useState} from 'react';
-import {MathFormula} from '@/src/components/math/MathText';
+import {MathFormula, MathText} from '@/src/components/math/MathText';
 import {CompoundDiagram} from '@/src/components/periodic/compoundDiagrams/CompoundDiagram';
 import {RedoxShiftChart} from '@/src/components/periodic/RedoxShiftChart';
 import {LEMMA_GUIDES} from '@/src/data/lemmaGuides';
@@ -18,6 +18,7 @@ import {buildLabPreset} from '@/src/utils/elementAtlasMerger';
 import {
   formatAnchorKey,
   formatAnchorValue,
+  formatChemistryProse,
   formatFormulaToLatex,
   formatHumanLabel,
   formatPointGroupLatex,
@@ -206,20 +207,29 @@ export function ElementDossierPage({
                 <MathFormula latex={compound.formulaLatex} />
               </h2>
               <p className="text-[15px] text-ink-muted leading-relaxed max-w-[68ch]">
-                {compound.coordinationSummary}
+                <MathText text={formatChemistryProse(compound.coordinationSummary)} />
+              </p>
+              <p className="text-xs text-ink-subtle leading-relaxed">
+                <strong className="font-semibold text-ink">Quick read:</strong>{' '}
+                CN is the coordination number (atoms directly bonded to {element.meta.symbol}); the point group describes the molecule’s 3D symmetry.
               </p>
             </div>
 
             {/* Quantitative Numeric Anchors */}
             {anchorEntries.length > 0 && (
               <div className="space-y-2.5">
-                <h3 className="text-xs font-semibold text-ink-subtle">Quantitative Reference Anchors</h3>
+                <div>
+                  <h3 className="text-xs font-semibold text-ink-subtle">Quantitative Reference Anchors</h3>
+                  <p className="text-[11px] text-ink-subtle/90 mt-0.5">
+                    Key measured numbers used to identify this complex in data tables and spectra.
+                  </p>
+                </div>
                 <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {anchorEntries.map(([key, val]) => (
                     <div key={key} className="bg-canvas rounded-lg px-3 py-2 border border-rule/80">
                       <dt className="text-[10.5px] font-medium text-ink-subtle">{formatAnchorKey(key)}</dt>
-                      <dd className="text-xs font-mono font-semibold text-ink tabular-nums mt-0.5 break-words">
-                        {formatAnchorValue(val)}
+                      <dd className="text-xs font-semibold text-ink tabular-nums mt-0.5 break-words">
+                        <MathText text={formatAnchorValue(val)} />
                       </dd>
                     </div>
                   ))}
@@ -241,24 +251,27 @@ export function ElementDossierPage({
             {compound.identificationCues.spectroscopy && (
               <div className="space-y-1.5">
                 <h3 className="text-xs font-semibold text-cobalt">Spectroscopy &amp; Color</h3>
+                <p className="text-[11px] text-ink-subtle">How it absorbs light or vibrates in IR/UV-Vis.</p>
                 <p className="text-sm text-ink-muted leading-relaxed">
-                  {compound.identificationCues.spectroscopy}
+                  <MathText text={formatChemistryProse(compound.identificationCues.spectroscopy)} />
                 </p>
               </div>
             )}
             {compound.identificationCues.magnetism && (
               <div className="space-y-1.5">
                 <h3 className="text-xs font-semibold text-emerald-sci">Magnetism</h3>
+                <p className="text-[11px] text-ink-subtle">Unpaired electron behavior in a magnetic field.</p>
                 <p className="text-sm text-ink-muted leading-relaxed">
-                  {compound.identificationCues.magnetism}
+                  <MathText text={formatChemistryProse(compound.identificationCues.magnetism)} />
                 </p>
               </div>
             )}
             {compound.identificationCues.reactivity && (
               <div className="space-y-1.5">
                 <h3 className="text-xs font-semibold text-ink">Reactivity</h3>
+                <p className="text-[11px] text-ink-subtle">Signature chemical behavior or ligand swaps.</p>
                 <p className="text-sm text-ink-muted leading-relaxed">
-                  {compound.identificationCues.reactivity}
+                  <MathText text={formatChemistryProse(compound.identificationCues.reactivity)} />
                 </p>
               </div>
             )}
@@ -272,7 +285,7 @@ export function ElementDossierPage({
               <div className="space-y-1">
                 <h3 className="text-xs font-semibold text-ink-subtle">Conductivity Check</h3>
                 <p className="text-sm text-ink-muted leading-relaxed">
-                  {compound.counterionTests.conductivity}
+                  <MathText text={formatChemistryProse(compound.counterionTests.conductivity)} />
                 </p>
               </div>
             )}
@@ -280,7 +293,7 @@ export function ElementDossierPage({
               <div className="space-y-1">
                 <h3 className="text-xs font-semibold text-ink-subtle">Precipitation &amp; Solubility</h3>
                 <p className="text-sm text-ink-muted leading-relaxed">
-                  {compound.counterionTests.precipitation_behavior}
+                  <MathText text={formatChemistryProse(compound.counterionTests.precipitation_behavior)} />
                 </p>
               </div>
             )}
@@ -294,25 +307,34 @@ export function ElementDossierPage({
           aria-labelledby="exam-trap-heading"
           className="bg-amber-soft/35 border border-amber-200 rounded-xl p-6 space-y-4"
         >
-          <h2 id="exam-trap-heading" className="font-display text-lg font-semibold text-ink flex items-center gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-amber-sci shrink-0" aria-hidden="true" />
-            <span>Exam Traps &amp; Common Confusions</span>
-          </h2>
+          <div className="space-y-1">
+            <h2 id="exam-trap-heading" className="font-display text-lg font-semibold text-ink flex items-center gap-2.5">
+              <AlertTriangle className="w-5 h-5 text-amber-sci shrink-0" aria-hidden="true" />
+              <span>Exam Traps &amp; Common Confusions</span>
+            </h2>
+            <p className="text-xs text-ink-muted">
+              Close look-alikes often share a color, electron count, or formula—watch out for these distinctions.
+            </p>
+          </div>
 
           {compound.distractorNote && (
-            <p className="text-[15px] text-ink leading-relaxed">{compound.distractorNote}</p>
+            <p className="text-[15px] text-ink leading-relaxed">
+              <MathText text={formatChemistryProse(compound.distractorNote)} />
+            </p>
           )}
           {compound.errataNote && (
             <p className="text-sm text-ink-muted leading-relaxed flex items-start gap-2">
               <Info className="w-4 h-4 text-amber-sci shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                <strong className="font-semibold text-ink">Verified distinction:</strong> {compound.errataNote}
+                <strong className="font-semibold text-ink">Verified distinction:</strong>{' '}
+                <MathText text={formatChemistryProse(compound.errataNote)} />
               </span>
             </p>
           )}
           {compound.electronCountNote && (
             <p className="text-sm text-ink-muted leading-relaxed">
-              <strong className="font-semibold text-ink">Electron count note:</strong> {compound.electronCountNote}
+              <strong className="font-semibold text-ink">Electron count note:</strong>{' '}
+              <MathText text={formatChemistryProse(compound.electronCountNote)} />
             </p>
           )}
 
@@ -362,10 +384,15 @@ export function ElementDossierPage({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             {compound.isomerGraph && (
               <div className="bg-surface border border-rule rounded-xl p-6 space-y-4">
-                <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
-                  <Microscope className="w-5 h-5 text-cobalt shrink-0" aria-hidden="true" />
-                  <span>Isomer Graph &amp; Selection Rules</span>
-                </h2>
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
+                    <Microscope className="w-5 h-5 text-cobalt shrink-0" aria-hidden="true" />
+                    <span>Isomer Graph &amp; Selection Rules</span>
+                  </h2>
+                  <p className="text-xs text-ink-muted mt-1">
+                    Symmetry decides which vibrations show up in IR versus Raman spectra and how many distinct NMR peaks appear.
+                  </p>
+                </div>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                   <div>
                     <dt className="text-xs text-ink-subtle">Point group</dt>
@@ -384,8 +411,8 @@ export function ElementDossierPage({
                       <dt className="text-xs text-ink-subtle">IR / Raman Mutual Exclusion</dt>
                       <dd className="text-sm font-semibold text-ink mt-0.5">
                         {compound.isomerGraph.spectroscopy_selection_rules.mutual_exclusion_holds
-                          ? 'Yes — Centrosymmetric (i present)'
-                          : 'No — Non-centrosymmetric (i absent)'}
+                          ? 'Yes — centrosymmetric (inversion center i present, so no band appears in both IR and Raman)'
+                          : 'No — non-centrosymmetric (no inversion center i, so bands can appear in both IR and Raman)'}
                       </dd>
                     </div>
                   )}
@@ -436,10 +463,15 @@ export function ElementDossierPage({
 
             {compound.experimentalWorkflows && compound.experimentalWorkflows.length > 0 && (
               <div className="bg-surface border border-rule rounded-xl p-6 space-y-4">
-                <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-sci shrink-0" aria-hidden="true" />
-                  <span>Analytical Lab Workflows</span>
-                </h2>
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-sci shrink-0" aria-hidden="true" />
+                    <span>Analytical Lab Workflows</span>
+                  </h2>
+                  <p className="text-xs text-ink-muted mt-1">
+                    Practical bench tests used to separate and confirm closely related ions in solution.
+                  </p>
+                </div>
                 <div className="space-y-4 divide-y divide-rule/70">
                   {compound.experimentalWorkflows.map((wf) => (
                     <div key={wf.workflow_type} className="pt-3 first:pt-0 space-y-1.5 text-sm">
@@ -458,7 +490,7 @@ export function ElementDossierPage({
                       )}
                       {typeof wf.expected_moles_agcl_per_mol_complex === 'number' && (
                         <p className="text-xs text-ink-muted font-mono tabular-nums">
-                          Immediate AgCl: {wf.expected_moles_agcl_per_mol_complex} mol/mol
+                          Immediate AgCl precipitate: {wf.expected_moles_agcl_per_mol_complex} mol per mol of complex
                         </p>
                       )}
                       {wf.expected_electrolyte_ratio && (
@@ -467,11 +499,14 @@ export function ElementDossierPage({
                         </p>
                       )}
                       {wf.masking_rule && (
-                        <p className="text-xs text-ink-muted">{wf.masking_rule}</p>
+                        <p className="text-xs text-ink-muted">
+                          <MathText text={formatChemistryProse(wf.masking_rule)} />
+                        </p>
                       )}
                       {wf.pitfall && (
                         <p className="text-xs text-amber-sci">
-                          <strong>Pitfall:</strong> {wf.pitfall}
+                          <strong>Pitfall:</strong>{' '}
+                          <MathText text={formatChemistryProse(wf.pitfall)} />
                         </p>
                       )}
                     </div>
@@ -505,9 +540,12 @@ export function ElementDossierPage({
               >
                 <div className="space-y-2">
                   <h3 className="font-display text-lg font-semibold text-ink">{title}</h3>
-                  <p className="text-sm text-ink-muted leading-relaxed">{link.role_in_compound}</p>
+                  <p className="text-sm text-ink-muted leading-relaxed">
+                    <MathText text={formatChemistryProse(link.role_in_compound)} />
+                  </p>
                   <p className="text-xs text-ink-subtle leading-relaxed">
-                    <strong className="font-semibold text-ink">Diagnostic cue:</strong> {link.diagnostic_signature}
+                    <strong className="font-semibold text-ink">What to look for:</strong>{' '}
+                    <MathText text={formatChemistryProse(link.diagnostic_signature)} />
                   </p>
                 </div>
 

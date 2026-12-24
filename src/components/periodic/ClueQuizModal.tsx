@@ -1,8 +1,9 @@
 import {AlertTriangle, ArrowRight, CheckCircle2, RotateCcw, X, XCircle} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import {MathFormula} from '@/src/components/math/MathText';
+import {MathFormula, MathText} from '@/src/components/math/MathText';
 import type {CompoundRecord, ElementAtlasData} from '@/src/types/elements';
 import {generateClueQuiz} from '@/src/utils/clueQuiz';
+import {formatChemistryProse, formatFormulaToLatex} from '@/src/utils/formulaFormat';
 
 interface ClueQuizModalProps {
   atlas: ElementAtlasData;
@@ -169,7 +170,9 @@ export function ClueQuizModal({
                 {activeQuestion.clues.map((clue) => (
                   <div key={clue.label} className="text-sm leading-relaxed">
                     <dt className="font-semibold text-ink inline">{clue.label}: </dt>
-                    <dd className="text-ink-muted inline">{clue.text}</dd>
+                    <dd className="text-ink-muted inline">
+                      <MathText text={formatChemistryProse(clue.text)} />
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -231,17 +234,30 @@ export function ClueQuizModal({
                   )}
                   <div className="space-y-1">
                     <p className="font-semibold text-ink">
-                      {selectedId === activeQuestion.correctCompoundId
-                        ? 'Correct — exact match.'
-                        : `Not quite — the correct complex is ${activeQuestion.targetCompound.formula}.`}
+                      {selectedId === activeQuestion.correctCompoundId ? (
+                        'Correct — exact match.'
+                      ) : (
+                        <>
+                          Not quite — the correct complex is{' '}
+                          <MathFormula latex={formatFormulaToLatex(activeQuestion.targetCompound.formula)} />.
+                        </>
+                      )}
                     </p>
                     <p className="text-xs text-ink-muted leading-relaxed">
-                      {activeQuestion.targetCompound.coordinationSummary}.
-                      {activeQuestion.targetCompound.distractorNote
-                        ? ` Exam trap: ${activeQuestion.targetCompound.distractorNote}`
-                        : activeQuestion.targetCompound.errataNote
-                        ? ` Distinction: ${activeQuestion.targetCompound.errataNote}`
-                        : ''}
+                      <MathText text={formatChemistryProse(activeQuestion.targetCompound.coordinationSummary)} />.
+                      {activeQuestion.targetCompound.distractorNote ? (
+                        <>
+                          {' '}
+                          <strong className="font-semibold text-ink">Exam trap:</strong>{' '}
+                          <MathText text={formatChemistryProse(activeQuestion.targetCompound.distractorNote)} />
+                        </>
+                      ) : activeQuestion.targetCompound.errataNote ? (
+                        <>
+                          {' '}
+                          <strong className="font-semibold text-ink">Distinction:</strong>{' '}
+                          <MathText text={formatChemistryProse(activeQuestion.targetCompound.errataNote)} />
+                        </>
+                      ) : null}
                     </p>
                   </div>
                 </div>

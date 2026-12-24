@@ -42,10 +42,14 @@ const FOUNDATIONS = [
 ];
 
 const PART_SUMMARIES: Record<string, string> = {
-  part_bonding_geometry: 'Start with orbital splitting, coordination geometries, bond distortions, and covalent MO backbonding.',
-  part_spectra_color: 'Add electron repulsion and covalency to decode Tanabe-Sugano plots, color intensity, and linkage isomers.',
-  part_magnetism_clusters: 'Move from simple unpaired spin counts to orbital quenching, spin-orbit coupling, and magnetic dimers.',
-  part_stability_reactivity: 'Finish by connecting chelate entropy, Pt(II) substitution selectivity, and inner/outer-sphere redox.',
+  part_bonding_geometry:
+    'Start with how surrounding molecules split a metal’s d orbitals, bend its shape, and share electrons through backbonding.',
+  part_spectra_color:
+    'Use energy maps and bond covalency to explain why complexes absorb specific colors, shift wavelength, or switch binding atoms.',
+  part_magnetism_clusters:
+    'Move beyond simply counting unpaired electrons to understand how orbital motion, spin coupling, and bridging atoms shape magnetism.',
+  part_stability_reactivity:
+    'Finish by seeing why ring-shaped ligands bind so tightly, how platinum swaps partners predictably, and how electrons jump between metals.',
 };
 
 export function HomePage({sections, totalPages, onSelectLemma}: HomePageProps) {

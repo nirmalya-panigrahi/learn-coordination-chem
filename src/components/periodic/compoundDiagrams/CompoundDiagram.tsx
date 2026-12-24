@@ -1,7 +1,9 @@
+import {MathFormula, MathText} from '@/src/components/math/MathText';
 import {BasicGeometrySvg} from '@/src/components/periodic/compoundDiagrams/BasicGeometrySvgs';
 import {ClusterAndCageSvg} from '@/src/components/periodic/compoundDiagrams/ClusterAndCageSvgs';
 import {COMPOUND_DIAGRAMS, type DiagramSpec} from '@/src/components/periodic/compoundDiagrams/diagramSpecs';
 import type {CompoundRecord} from '@/src/types/elements';
+import {formatChemistryProse, formatPointGroupLatex} from '@/src/utils/formulaFormat';
 
 interface CompoundDiagramProps {
   compound: CompoundRecord;
@@ -40,7 +42,11 @@ export function CompoundDiagram({compound}: CompoundDiagramProps) {
     <figure className="bg-canvas border border-rule rounded-xl p-4 flex flex-col justify-between gap-2.5 h-full">
       <div className="flex items-center justify-between gap-2 text-[10.5px] font-medium text-ink-subtle">
         <span>Structure Schematic</span>
-        {compound.pointGroup && <span className="font-mono">{compound.pointGroup.replace(/_/g, ' ')}</span>}
+        {compound.pointGroup && (
+          <span className="font-medium text-ink">
+            <MathFormula latex={formatPointGroupLatex(compound.pointGroup)} />
+          </span>
+        )}
       </div>
 
       <div className="w-full max-w-[290px] mx-auto">
@@ -48,8 +54,14 @@ export function CompoundDiagram({compound}: CompoundDiagramProps) {
       </div>
 
       <figcaption className="space-y-1.5 border-t border-rule/80 pt-2.5">
-        <p className="text-xs font-semibold text-ink text-center">{spec.caption}</p>
-        {spec.note && <p className="text-[11px] text-ink-muted text-center leading-snug">{spec.note}</p>}
+        <p className="text-xs font-semibold text-ink text-center">
+          <MathText text={formatChemistryProse(spec.caption)} />
+        </p>
+        {spec.note && (
+          <p className="text-[11px] text-ink-muted text-center leading-snug">
+            <MathText text={formatChemistryProse(spec.note)} />
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-ink-subtle pt-0.5">
           <span className="inline-flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#0369a1] inline-block" aria-hidden="true" />

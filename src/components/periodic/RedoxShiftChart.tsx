@@ -1,4 +1,6 @@
+import {MathText} from '@/src/components/math/MathText';
 import type {ElectrochemicalShift} from '@/src/types/elements';
+import {formatChemistryProse} from '@/src/utils/formulaFormat';
 
 interface RedoxShiftChartProps {
   shift: ElectrochemicalShift;
@@ -20,7 +22,10 @@ export function RedoxShiftChart({shift}: RedoxShiftChartProps) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-        <span className="font-semibold text-ink">{shift.redox_couple} Standard Potential Shift</span>
+        <MathText
+          className="font-semibold text-ink"
+          text={formatChemistryProse(`${shift.redox_couple} Standard Potential Shift`)}
+        />
         <span className="font-mono tabular-nums text-emerald-sci font-semibold">
           {deltaV !== null
             ? `ΔE° = ${deltaV >= 0 ? '+' : ''}${deltaV.toFixed(2)} V`
@@ -113,10 +118,16 @@ export function RedoxShiftChart({shift}: RedoxShiftChartProps) {
         </text>
       </svg>
 
-      <p className="text-xs text-ink-muted leading-relaxed">
-        <strong className="font-semibold text-ink">Stabilized state:</strong>{' '}
-        {shift.stabilized_oxidation_state.replace(/_/g, ' ')}. {shift.notes}
-      </p>
+      <div className="space-y-1 text-xs text-ink-muted leading-relaxed">
+        <p>
+          <strong className="font-semibold text-ink">Stabilized state:</strong>{' '}
+          <MathText text={formatChemistryProse(shift.stabilized_oxidation_state.replace(/_/g, ' '))} />.{' '}
+          <MathText text={formatChemistryProse(shift.notes)} />
+        </p>
+        <p className="text-[11px] text-ink-subtle">
+          How to read the shift: a negative shift (left) means the ligands hold onto the higher oxidation state more tightly, while a positive shift (right) favors reduction to the lower state.
+        </p>
+      </div>
     </div>
   );
 }

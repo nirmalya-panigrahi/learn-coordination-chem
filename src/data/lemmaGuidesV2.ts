@@ -69,7 +69,7 @@ export const LEMMA_GUIDES_V2: Record<string, LemmaGuide> = {
     pageHeadline: 'Orbital Contribution & Spin-Orbit Coupling',
     leadEquation: '\\mu_{\\mathrm{eff}} = \\sqrt{4S(S+1) + L(L+1)}\\;\\mu_B \\;\\xrightarrow{\\text{quenched } L}\\; \\sqrt{u(u+2)}\\;\\mu_B',
     plainSummary:
-      'The simple spin-only formula $\\mu_{\\mathrm{so}} = \\sqrt{u(u+2)}\\;\\mu_B$ assumes the ligand field completely freezes (**quenches**) orbital angular momentum $L$. That assumption fails whenever electrons can rotate symmetrically between degenerate orbitals of the same energy (a $T$ ground term in $O_h$ or $T_d$) or when heavy $4d/5d$ spin-orbit coupling ($\zeta$) mixes excited states back in.',
+      'The simple spin-only formula $\\mu_{\\mathrm{so}} = \\sqrt{u(u+2)}\\;\\mu_B$ assumes the ligand field completely freezes (**quenches**) orbital angular momentum $L$. That assumption fails whenever electrons can rotate symmetrically between degenerate orbitals of the same energy (a $T$ ground term in $O_h$ or $T_d$) or when heavy $4d/5d$ spin-orbit coupling ($\\zeta$) mixes excited states back in.',
     formattedStatement:
       'The spin-only formula fails when a ground state retains unquenched orbital angular momentum ($A/E$ symmetry in $O_h$ with unequal $t_{2g}$ occupancy or $T_d$ with unequal $t_2$ occupancy is quenched; $T$ terms remain unquenched) or when heavy $4d/5d$ spin-orbit coupling mixes states.',
     termDictionary: [

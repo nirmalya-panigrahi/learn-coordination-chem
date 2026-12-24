@@ -224,7 +224,7 @@ export const COMPOUND_DIAGRAMS: Record<string, DiagramSpec> = {
     metal: 'Ti',
     ligands: ['H₂O', 'H₂O', 'H₂O', 'H₂O', 'H₂O', 'H₂O'],
     caption: 'Octahedral d¹ Aqua Ion [Ti(H₂O)₆]³⁺ (Oₕ)',
-    note: 'Excited ²E_g Jahn-Teller effect broadens the purple band.',
+    note: 'Excited $^2E_g$ Jahn-Teller effect broadens the purple band.',
   },
   ti_cp2_cl2: {
     kind: 'sandwich',
@@ -448,7 +448,7 @@ export const COMPOUND_DIAGRAMS: Record<string, DiagramSpec> = {
     variant: 'tbp',
     ligands: ['Cl', 'N', 'N', 'N', 'N'],
     caption: 'Trigonal Bipyramidal [Cu(tren)Cl]⁺ (C₃v)',
-    note: 'Tripodal cage locks d_z² highest, inverting the EPR g-tensor.',
+    note: 'Tripodal cage locks $d_{z^2}$ highest, inverting the EPR g-tensor.',
   },
   hemocyanin_oxy_cu2o2: {
     kind: 'bridged_dimer',
@@ -578,7 +578,7 @@ export const COMPOUND_DIAGRAMS: Record<string, DiagramSpec> = {
     metal: 'Ag',
     ligands: ['NH₃', 'NH₃'],
     caption: 'Linear 4d¹⁰ [Ag(NH₃)₂]⁺ (D∞h)',
-    note: 'Driven by s–d_z² hybridization.',
+    note: 'Driven by $s\\text{–}d_{z^2}$ hybridization.',
   },
   cd_cn_4_2minus: {
     kind: 'tetrahedral',
@@ -766,7 +766,7 @@ export const COMPOUND_DIAGRAMS: Record<string, DiagramSpec> = {
     ringLabel: 'Pc',
     ringSides: 4,
     caption: 'Double-Decker SMM [Tb(Pc)₂]⁻ (N₈)',
-    note: 'Axial crystal field splits 4f⁸ m_J levels strongly.',
+    note: 'Axial crystal field splits $4f^8$ $m_J$ levels strongly.',
   },
   yb_3plus_4f13: {
     kind: 'high_cn',

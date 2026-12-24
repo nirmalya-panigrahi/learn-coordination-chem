@@ -10,6 +10,7 @@ import {
   Search,
 } from 'lucide-react';
 import {useMemo, useState} from 'react';
+import {MathFormula} from '@/src/components/math/MathText';
 import {ClueQuizModal} from '@/src/components/periodic/ClueQuizModal';
 import {PeriodicTableGrid} from '@/src/components/periodic/PeriodicTableGrid';
 import {LEMMA_GUIDES} from '@/src/data/lemmaGuides';
@@ -130,7 +131,7 @@ export function PeriodicTablePage({
             Interactive Periodic Table
           </h1>
           <p className="text-[15px] text-ink-muted leading-relaxed">
-            Click any highlighted element to open its full dossier of Olympiad complexes, spectroscopy cues, redox shifts, exam traps, and linked interactive labs.
+            Highlighted tiles hold documented coordination complexes. Click any one to open its full dossier—complete with structure diagrams, color and magnetism cues, redox shifts, exam traps, and linked interactive labs. Dimmed elements have no entries in this atlas yet.
           </p>
         </div>
 
@@ -294,9 +295,13 @@ export function PeriodicTablePage({
                   </div>
                   <ArrowRight className="w-4 h-4 text-ink-subtle shrink-0 mt-1" aria-hidden="true" />
                 </div>
-                <p className="text-xs text-ink-muted line-clamp-2">
-                  {rec.compounds.map((c) => c.formula).join(' · ')}
-                </p>
+                <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-xs text-ink-muted">
+                  {rec.compounds.map((c) => (
+                    <span key={c.compoundId} className="overflow-x-auto max-w-full">
+                      <MathFormula latex={c.formulaLatex} />
+                    </span>
+                  ))}
+                </div>
                 <p className="text-[11px] font-mono tabular-nums text-cobalt font-semibold">
                   {rec.compounds.length} complex{rec.compounds.length === 1 ? '' : 'es'} · {rec.linkedLemmaIds.length} concept{rec.linkedLemmaIds.length === 1 ? '' : 's'}
                 </p>

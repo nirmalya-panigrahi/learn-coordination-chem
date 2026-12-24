@@ -4,7 +4,7 @@ import {MathFormula, MathText} from '@/src/components/math/MathText';
 import {LEMMA_GUIDES} from '@/src/data/lemmaGuides';
 import type {FlattenedLemmaEntry} from '@/src/types/curriculum';
 import type {LabPreset} from '@/src/types/elements';
-import {formatFormulaToLatex} from '@/src/utils/formulaFormat';
+import {formatChemistryProse, formatFormulaToLatex} from '@/src/utils/formulaFormat';
 import {SEQUENCE_CONNECTIONS} from '@/src/utils/learningSequence';
 
 interface ConceptPageProps {
@@ -71,7 +71,9 @@ export function ConceptPage({
                 </span>
               </p>
               {matchingPreset.note && (
-                <p className="text-xs text-ink-muted leading-relaxed">{matchingPreset.note}</p>
+                <p className="text-xs text-ink-muted leading-relaxed">
+                  <MathText text={formatChemistryProse(matchingPreset.note)} />
+                </p>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -104,9 +106,14 @@ export function ConceptPage({
       {/* Key Mathematical Terms Glossary (Hairline-divided, clean unboxed look) */}
       {guide?.termDictionary && guide.termDictionary.length > 0 && (
         <section aria-labelledby="symbols-heading" className="border-t border-rule pt-10 space-y-5">
-          <h2 id="symbols-heading" className="font-display text-xl sm:text-2xl font-semibold text-ink">
-            Key Symbols &amp; Notation
-          </h2>
+          <div>
+            <h2 id="symbols-heading" className="font-display text-xl sm:text-2xl font-semibold text-ink">
+              Key Symbols &amp; Notation
+            </h2>
+            <p className="text-sm text-ink-muted mt-1">
+              A quick translation of every variable used in the graphic and equations above.
+            </p>
+          </div>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
             {guide.termDictionary.map((item) => (
               <div key={item.symbol} className="pb-4 border-b border-rule/80 flex items-baseline gap-4">
@@ -164,10 +171,15 @@ export function ConceptPage({
       {/* Invariants & Boundary Limits */}
       <section aria-label="Invariants and boundary limits" className="border-t border-rule pt-10 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
         <div className="space-y-4">
-          <h2 className="font-display text-xl font-semibold text-ink flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-emerald-sci shrink-0" aria-hidden="true" />
-            <span>Mathematical Invariants</span>
-          </h2>
+          <div>
+            <h2 className="font-display text-xl font-semibold text-ink flex items-center gap-2.5">
+              <ShieldCheck className="w-5 h-5 text-emerald-sci shrink-0" aria-hidden="true" />
+              <span>Rules That Always Hold</span>
+            </h2>
+            <p className="text-xs text-ink-subtle mt-1">
+              Mathematical invariants that stay true no matter how you move the sliders.
+            </p>
+          </div>
           <ul className="space-y-3 divide-y divide-rule/70">
             {invariants.map((item) => (
               <li key={item} className="pt-3 first:pt-0 text-[15px] text-ink-muted leading-[1.68]">
@@ -178,10 +190,15 @@ export function ConceptPage({
         </div>
 
         <div className="space-y-4">
-          <h2 className="font-display text-xl font-semibold text-ink flex items-center gap-2.5">
-            <Compass className="w-5 h-5 text-cobalt shrink-0" aria-hidden="true" />
-            <span>Boundary & Special Limits</span>
-          </h2>
+          <div>
+            <h2 className="font-display text-xl font-semibold text-ink flex items-center gap-2.5">
+              <Compass className="w-5 h-5 text-cobalt shrink-0" aria-hidden="true" />
+              <span>Boundary &amp; Special Limits</span>
+            </h2>
+            <p className="text-xs text-ink-subtle mt-1">
+              Extreme cases where the usual trend flattens out, resets, or switches behavior.
+            </p>
+          </div>
           <ul className="space-y-3 divide-y divide-rule/70">
             {boundaries.map((item) => (
               <li key={item} className="pt-3 first:pt-0 text-[15px] text-ink-muted leading-[1.68]">
@@ -195,10 +212,15 @@ export function ConceptPage({
       {/* Problem-Solving Use Cases & Common Pitfalls */}
       <section aria-label="Problem applications and pitfalls" className="border-t border-rule pt-10 grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <div className="bg-surface border border-rule rounded-xl p-6 space-y-4">
-          <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-sci shrink-0" aria-hidden="true" />
-            <span>Where This Appears in Problems</span>
-          </h2>
+          <div>
+            <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-emerald-sci shrink-0" aria-hidden="true" />
+              <span>Where This Appears in Problems</span>
+            </h2>
+            <p className="text-xs text-ink-subtle mt-1">
+              Common ways you will use this rule to decode data or predict outcomes.
+            </p>
+          </div>
           <ul className="space-y-3">
             {useCases.map((item) => (
               <li key={item} className="text-[15px] text-ink-muted leading-[1.68]">
@@ -209,10 +231,15 @@ export function ConceptPage({
         </div>
 
         <div className="bg-amber-soft/35 border border-amber-200 rounded-xl p-6 space-y-4">
-          <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-amber-sci shrink-0" aria-hidden="true" />
-            <span>Common Pitfalls to Avoid</span>
-          </h2>
+          <div>
+            <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2.5">
+              <AlertTriangle className="w-5 h-5 text-amber-sci shrink-0" aria-hidden="true" />
+              <span>Common Pitfalls to Avoid</span>
+            </h2>
+            <p className="text-xs text-ink-muted mt-1">
+              Frequent shortcuts or mix-ups that lead to the wrong prediction.
+            </p>
+          </div>
           <ul className="space-y-3">
             {pitfalls.map((item) => (
               <li key={item} className="text-[15px] text-ink-muted leading-[1.68]">
