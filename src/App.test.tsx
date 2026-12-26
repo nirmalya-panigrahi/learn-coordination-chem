@@ -185,4 +185,39 @@ describe('App integration flows (curriculum sequence, periodic table, dossiers, 
       expect(screen.getByRole('heading', {name: /Unable to Load Curriculum/i})).toBeInTheDocument();
     });
   });
+
+  it('opens Part 5 foundation labs and checks answers in Olympiad Problems', async () => {
+    const user = userEvent.setup();
+    stubAllFetches();
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByRole('button', {name: /Olympiad Problems/i})).toBeInTheDocument();
+    });
+
+    // Navigate to IUPAC Naming (Part 5) — appears in both sidebar and roadmap
+    await user.click(screen.getAllByRole('button', {name: /IUPAC Naming/i})[0]);
+    expect(screen.getByRole('heading', {name: /IUPAC Nomenclature of Complexes/i})).toBeInTheDocument();
+    const nameInput = screen.getByLabelText(/Type the IUPAC name/i);
+    await user.type(nameInput, 'tetraamminedichloridocobalt(III) chloride');
+    await user.click(screen.getByRole('button', {name: /Check Name/i}));
+    expect(screen.getByText(/Exact match!/i)).toBeInTheDocument();
+
+    // Open 18-Electron Rule & verify cluster bond count
+    await user.click(screen.getByRole('button', {name: /18-Electron Rule/i}));
+    expect(screen.getByRole('heading', {name: /The 18-Electron Rule & M–M Bonds/i})).toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name: /Os₃\(CO\)₁₂/i}));
+    expect(screen.getByText(/3 bonds/i)).toBeInTheDocument();
+
+    // Open Olympiad Problems and verify OP-01 solution checking + derivation
+    await user.click(screen.getByRole('button', {name: /Olympiad Problems/i}));
+    expect(screen.getByRole('heading', {name: /Worked Olympiad Numerical Problems/i})).toBeInTheDocument();
+
+    const op1Input = screen.getByLabelText(/Racah parameter B/i);
+    await user.type(op1Input, '907');
+    await user.click(screen.getAllByRole('button', {name: /Check Answer/i})[0]);
+    expect(screen.getByText(/Correct!/i)).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', {name: /Worked Solution/i})[0]);
+    expect(screen.getByText(/Apply the exact ³T₁g trace sum rule/i)).toBeInTheDocument();
+  });
 });

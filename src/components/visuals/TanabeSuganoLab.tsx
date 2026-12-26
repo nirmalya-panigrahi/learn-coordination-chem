@@ -205,9 +205,22 @@ export function TanabeSuganoLab() {
           maxLabel="45 (strong field)"
         />
 
-        <p className="text-xs text-ink-muted leading-relaxed bg-canvas border border-rule rounded-lg p-3">
+        <div
+          className={`text-xs leading-relaxed rounded-lg p-3 border ${
+            model.isExact
+              ? 'text-ink-muted bg-canvas border-rule'
+              : 'text-amber-950 bg-amber-50 border-amber-300'
+          }`}
+          role={model.isExact ? undefined : 'note'}
+        >
+          {!model.isExact && (
+            <strong className="block font-semibold text-amber-900 mb-0.5">
+              Qualitative schematic only — do not read quantitative values
+            </strong>
+          )}
           {model.note}
-        </p>
+          {!model.isExact && ' Exact analytical secular equations are used for d², d³, and d⁸.'}
+        </div>
 
         {/* Active Transitions Table */}
         <div className="mt-auto border-t border-rule pt-4 space-y-2">

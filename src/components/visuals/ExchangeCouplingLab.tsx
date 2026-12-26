@@ -20,26 +20,27 @@ export function ExchangeCouplingLab({presetParams}: ExchangeCouplingLabProps) {
 
   const state = computeExchangeCoupling(jValue);
 
-  // Build Bleaney-Bowers chi_M * T curve from 10 K to 400 K
+  // Build Bleaney-Bowers chi_M * T curve from 10 K to 400 K (scale 0 .. 1.2 cm^3 K mol^-1)
+  const yMax = 1.2;
   const pts: string[] = [];
   for (let i = 0; i <= 80; i += 1) {
     const T = 10 + (i / 80) * 390;
     const val = bleaneyBowersChiT(T, jValue);
     const x = 52 + (i / 80) * 468;
-    const y = 178 - (val / 1.15) * 140;
+    const y = 178 - (Math.min(yMax, val) / yMax) * 144;
     pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
   }
 
-  // Curie uncoupled reference line (J = 0)
+  // Curie uncoupled reference line (J = 0, ≈ 0.812 cm^3 K mol^-1 for g = 2.08)
   const curieVal = bleaneyBowersChiT(300, 0);
-  const curieY = 178 - (curieVal / 1.15) * 140;
+  const curieY = 178 - (curieVal / yMax) * 144;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
       <div className="lg:col-span-8 bg-surface border border-rule rounded-xl p-5 sm:p-6 flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
           <div>
-            <p className="text-xs font-medium text-ink-subtle">Bleaney–Bowers Dimeric Susceptibility (S₁ = S₂ = ½)</p>
+            <p className="text-xs font-medium text-ink-subtle">Bleaney–Bowers Dimeric Susceptibility (S₁ = S₂ = ½, g = 2.08)</p>
             <p className="text-sm font-semibold text-ink">{state.regime}</p>
           </div>
           <span className="font-mono text-xs font-semibold text-cobalt tabular-nums">
@@ -49,13 +50,21 @@ export function ExchangeCouplingLab({presetParams}: ExchangeCouplingLabProps) {
 
         {/* Spin Ladder + Bleaney-Bowers Curve */}
         <svg viewBox="0 0 560 218" className="w-full h-auto" role="img" aria-label={`Bleaney-Bowers chi T plot for exchange coupling J equals ${jValue} wavenumbers`}>
-          <line x1="52" y1="178" x2="520" y2="178" stroke="#0f172a" strokeWidth="1.3" />
+          {[0, 0.4, 0.8, 1.2].map((tick) => {
+            const ty = 178 - (tick / yMax) * 144;
+            return (
+              <g key={tick}>
+                <line x1="52" y1={ty} x2="520" y2={ty} stroke={tick === 0 ? '#0f172a' : '#e2e8f0'} strokeWidth={tick === 0 ? 1.3 : 1} />
+                <text x="46" y={ty + 3.5} textAnchor="end" className="fill-slate-500 text-[9px] font-mono">{tick.toFixed(1)}</text>
+              </g>
+            );
+          })}
           <line x1="52" y1="28" x2="52" y2="178" stroke="#0f172a" strokeWidth="1.3" />
 
           {/* Uncoupled Curie limit */}
           <line x1="52" y1={curieY} x2="520" y2={curieY} stroke="#94a3b8" strokeWidth="1.3" strokeDasharray="4 4" />
           <text x="516" y={curieY - 6} textAnchor="end" className="fill-slate-500 text-[9px] font-mono">
-            Uncoupled Curie (J = 0)
+            Uncoupled Curie (J = 0, {curieVal.toFixed(2)})
           </text>
 
           {/* Active curve */}
@@ -72,7 +81,7 @@ export function ExchangeCouplingLab({presetParams}: ExchangeCouplingLabProps) {
           })}
 
           <text x="286" y="212" textAnchor="middle" className="fill-slate-600 text-[10px] font-mono">Temperature T (K)</text>
-          <text x="16" y="102" textAnchor="middle" transform="rotate(-90 16 102)" className="fill-slate-600 text-[10px] font-mono">χ_M·T (cm³ K mol⁻¹)</text>
+          <text x="14" y="102" textAnchor="middle" transform="rotate(-90 14 102)" className="fill-slate-600 text-[10px] font-mono">χ_M·T (cm³ K mol⁻¹)</text>
         </svg>
 
         {/* Singlet-Triplet Energy Gap Graphic */}

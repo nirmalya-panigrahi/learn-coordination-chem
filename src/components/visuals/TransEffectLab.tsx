@@ -98,7 +98,7 @@ export function TransEffectLab() {
           {/* Activation Barrier Curve */}
           <svg viewBox="0 0 300 162" className="w-full h-auto bg-canvas rounded-lg border border-rule" role="img" aria-label="Substitution activation free energy curve">
             <text x="155" y="18" textAnchor="middle" className="fill-slate-600 text-[10.5px] font-medium">
-              Free Energy Profile (vs. H₂O baseline)
+              Illustrative Energy Profile (vs. H₂O)
             </text>
             <line x1="42" y1="128" x2="282" y2="128" stroke="#0f172a" strokeWidth="1.2" />
             <line x1="42" y1="28" x2="42" y2="128" stroke="#0f172a" strokeWidth="1.2" />
@@ -124,7 +124,7 @@ export function TransEffectLab() {
       {/* Control Deck */}
       <div className="lg:col-span-4 bg-surface border border-rule rounded-xl p-5 sm:p-6 flex flex-col gap-5">
         <div>
-          <p className="text-xs font-medium text-ink-subtle mb-2">Trans-Directing Ligand (T)</p>
+          <p className="text-xs font-medium text-ink-subtle mb-2">Trans-Directing Ligand (T) — weakest → strongest</p>
           <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Select trans ligand">
             {TRANS_LIGAND_SERIES.map((lig) => (
               <button
@@ -160,17 +160,20 @@ export function TransEffectLab() {
             <span className="font-semibold text-ink"><MathFormula latex={state.ligand.latex} /></span>
           </div>
           <div className="flex justify-between">
-            <span className="text-ink-muted">Barrier <MathFormula latex="\Delta G^\ddagger" /></span>
+            <span className="text-ink-muted">Barrier <MathFormula latex="\Delta G^\ddagger" /> <span className="text-[11px] text-ink-subtle">(model)</span></span>
             <span className="font-mono font-semibold text-cobalt">{state.ligand.barrierKcal.toFixed(1)} kcal/mol</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-ink-muted">Relative rate</span>
+            <span className="text-ink-muted">Relative rate <span className="text-[11px] text-ink-subtle">(model)</span></span>
             <span className="font-mono font-semibold text-emerald-sci">{state.ligand.relativeRate}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-ink-muted">π-Acceptor TS help</span>
             <span className="font-medium text-ink">{state.ligand.piAcceptor ? 'Yes (strong)' : 'No (σ-only)'}</span>
           </div>
+          <p className="text-[11px] text-ink-subtle leading-snug pt-1">
+            Order: H₂O &lt; NH₃ &lt; Cl⁻ &lt; PR₃ &lt; CN⁻/CO. Barriers and rate ratios are illustrative estimates at 298 K.
+          </p>
         </div>
       </div>
     </div>

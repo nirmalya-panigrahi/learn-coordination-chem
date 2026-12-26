@@ -7,38 +7,66 @@ export interface BackbondingState {
   coBondOrder: number;
   mcBondOrder: number;
   piBackdonationPercent: number;
+  isNonClassical: boolean;
   electronCount: number;
   isIsoelectronicLabel: string;
   stabilityTag: string;
 }
 
+const CARBONYL_NU_ANCHORS: Array<[number, number]> = [
+  [-2, 1748], // [Ti(CO)6]^2-
+  [-1, 1860], // [V(CO)6]-
+  [0, 2000], // Cr(CO)6
+  [1, 2095], // [Mn(CO)6]+
+  [2, 2204], // [Fe(CO)6]2+ (non-classical: nu(CO) > 2143 cm^-1)
+  [3, 2255], // Extreme non-classical / electrostatic limit
+];
+
+function interpolateNuCO(charge: number): number {
+  for (let i = 0; i < CARBONYL_NU_ANCHORS.length - 1; i += 1) {
+    const [q0, v0] = CARBONYL_NU_ANCHORS[i];
+    const [q1, v1] = CARBONYL_NU_ANCHORS[i + 1];
+    if (charge >= q0 && charge <= q1) {
+      const t = (charge - q0) / (q1 - q0);
+      return Math.round(v0 + t * (v1 - v0));
+    }
+  }
+  return charge < -2 ? 1748 : 2255;
+}
+
 /**
  * Models Dewar-Chatt-Duncanson synergic backbonding for M(CO)_6^q
- * anchored to free CO (2143 cm^-1), [V(CO)6]- (~1860), Cr(CO)6 (~2000), [Mn(CO)6]+ (~2090).
+ * anchored to free CO (2143 cm^-1), [Ti(CO)6]^2- (~1748), [V(CO)6]- (~1860),
+ * Cr(CO)6 (~2000), [Mn(CO)6]+ (~2095), and non-classical [Fe(CO)6]2+ (~2204).
  */
 export function computeBackbondingState(qEffRaw: number, hapticityRaw: number): BackbondingState {
   const metalCharge = clamp(qEffRaw, -2, 3);
   const hapticity = Math.round(clamp(hapticityRaw, 3, 5));
 
-  // More negative charge -> stronger pi* back-donation -> lower nu(CO)
-  // Fit passes near q=-1 -> 1860, q=0 -> 2000, q=+1 -> 2090, capped below free CO (2143)
-  const nuCO = Math.round(clamp(2000 + 115 * metalCharge - 18 * Math.pow(Math.max(0, metalCharge), 1.4), 1650, 2143));
-  const piBackdonationPercent = Math.round(clamp((2143 - nuCO) / (2143 - 1650) * 100, 0, 100));
+  // Uncapped above 2143 cm^-1 so non-classical carbonyls (e.g. [Fe(CO)6]2+ near 2204 cm^-1) appear correctly
+  const nuCO = interpolateNuCO(metalCharge);
+  const isNonClassical = nuCO > 2143;
+  const piBackdonationPercent = Math.round(clamp(((2143 - nuCO) / (2143 - 1650)) * 100, 0, 100));
 
-  // Internal C-O bond order drops from 3.0 as pi* populates; M-C bond order rises correspondingly
-  const coBondOrder = Number((3.0 - 0.85 * (piBackdonationPercent / 100)).toFixed(2));
-  const mcBondOrder = Number((1.0 + 0.95 * (piBackdonationPercent / 100)).toFixed(2));
+  // In classical carbonyls, pi* population lowers C-O BO below 3.0.
+  // In non-classical carbonyls (>2143 cm^-1), sigma-donation from weakly antibonding 5-sigma slightly raises C-O BO above 3.0.
+  const coBondOrder = isNonClassical
+    ? Number((3.0 + Math.min(0.1, (nuCO - 2143) / 1000)).toFixed(2))
+    : Number((3.0 - 0.85 * (piBackdonationPercent / 100)).toFixed(2));
+  const mcBondOrder = isNonClassical
+    ? Number(Math.max(0.65, 1.0 - (nuCO - 2143) / 350).toFixed(2))
+    : Number((1.0 + 0.95 * (piBackdonationPercent / 100)).toFixed(2));
 
   // Base 18e^- complex with eta^5-Cp (e.g. CpMn(CO)_3: 7 + 5 + 6 = 18); slipping eta^5 -> eta^3 opens 2e^-
   const electronCount = 18 - (5 - hapticity);
 
   let isIsoelectronicLabel = 'Custom formal charge';
-  if (Math.abs(metalCharge + 2) < 0.15) isIsoelectronicLabel = '[Ti(CO)₆]²⁻ (very strong π back-donation)';
+  if (Math.abs(metalCharge + 2) < 0.15) isIsoelectronicLabel = '[Ti(CO)₆]²⁻ (d⁶, very strong π back-donation)';
   else if (Math.abs(metalCharge + 1) < 0.15) isIsoelectronicLabel = '[V(CO)₆]⁻ (d⁶, 18e⁻)';
   else if (Math.abs(metalCharge) < 0.15) isIsoelectronicLabel = 'Cr(CO)₆ (d⁶, 18e⁻)';
   else if (Math.abs(metalCharge - 1) < 0.15) isIsoelectronicLabel = '[Mn(CO)₆]⁺ (d⁶, 18e⁻)';
-  else if (Math.abs(metalCharge - 2) < 0.15) isIsoelectronicLabel = '[Fe(CO)₆]²⁺ (weakly bound)';
-  else if (Math.abs(metalCharge - 3) < 0.15) isIsoelectronicLabel = 'd⁰ / high-valent limit (CO unbound)';
+  else if (Math.abs(metalCharge - 2) < 0.15) isIsoelectronicLabel = '[Fe(CO)₆]²⁺ (non-classical, ν > 2143 cm⁻¹)';
+  else if (Math.abs(metalCharge - 3) < 0.15) isIsoelectronicLabel = 'High-valent non-classical limit (ν > 2143 cm⁻¹)';
 
   let stabilityTag = '18e⁻ Saturated';
   if (electronCount === 17) stabilityTag = '17e⁻ Radical Intermediate (η⁴)';
@@ -51,6 +79,7 @@ export function computeBackbondingState(qEffRaw: number, hapticityRaw: number): 
     coBondOrder,
     mcBondOrder,
     piBackdonationPercent,
+    isNonClassical,
     electronCount,
     isIsoelectronicLabel,
     stabilityTag,
@@ -194,8 +223,9 @@ export function bleaneyBowersChiT(tempK: number, jCm1: number, g = 2.08): number
   const kB = 0.69503; // cm^-1 / K
   const x = clamp((-2 * jCm1) / (kB * T), -40, 40);
   // Per dimer: chi_M * T = (2 * N_A g^2 mu_B^2 / k_B) / (3 + exp(-2J / k_B T))
-  // With N_A mu_B^2 / k_B = 0.12505 cm^3 K mol^-1; for g=2.08, prefactor ≈ 1.082
-  const prefactor = 0.2501 * g * g;
+  // With N_A mu_B^2 / k_B = 0.37515 cm^3 K mol^-1, 2 * 0.37515 = 0.7503;
+  // at J = 0, g = 2.08 -> chi_M * T = (0.7503 * 2.08^2) / 4 ≈ 0.812 cm^3 K mol^-1.
+  const prefactor = 0.7503 * g * g;
   return prefactor / (3 + Math.exp(x));
 }
 

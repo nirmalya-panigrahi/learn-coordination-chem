@@ -1,3 +1,8 @@
+import {
+  FOUNDATIONS_CONNECTIONS,
+  FOUNDATIONS_SECTION_ID,
+  FOUNDATIONS_SECTION_SPEC,
+} from '@/src/data/foundationsCurriculum';
 import type {CurriculumData, FlattenedLemmaEntry, LemmaSpec, SectionSpec} from '@/src/types/curriculum';
 
 export interface SequenceChapter {
@@ -57,6 +62,12 @@ export const LEARNING_SEQUENCE: SequenceChapter[] = [
       'lability_vs_inertness_redox',
     ],
   },
+  {
+    id: FOUNDATIONS_SECTION_ID,
+    shortTitle: 'Naming, Isomers, 18e⁻, MO & Kᵢ',
+    title: FOUNDATIONS_SECTION_SPEC.title,
+    lemmaIds: FOUNDATIONS_SECTION_SPEC.lemmas.map((l) => l.id),
+  },
 ];
 
 export const SEQUENCE_ORDER: string[] = LEARNING_SEQUENCE.flatMap((chapter) => chapter.lemmaIds);
@@ -108,12 +119,13 @@ export const SEQUENCE_CONNECTIONS: Record<string, SequenceConnection> = {
   },
   lability_vs_inertness_redox: {
     fromPrev: 'Synthesizes the full atlas: bridges (Page 9), spin changes (Page 1), and activation barriers (Page 11) govern redox.',
-    toNext: 'Sequence complete — use the sidebar to revisit any chapter or test a different boundary limit.',
+    toNext: 'Continue into Part 5 for IUPAC naming, isomer counting, the 18e⁻ rule, octahedral MO diagrams, and stepwise stability constants.',
   },
+  ...FOUNDATIONS_CONNECTIONS,
 };
 
 /**
- * Reorganizes merged JSON sections into the continuous 4-part pedagogical sequence
+ * Reorganizes merged JSON sections into the continuous 5-part pedagogical sequence
  * while preserving any future/unlisted JSON lemmas safely at the end.
  */
 export function organizeInSequence(data: CurriculumData): {
@@ -124,6 +136,11 @@ export function organizeInSequence(data: CurriculumData): {
   for (const sec of data.sections) {
     for (const lemma of sec.lemmas) {
       lemmaMap.set(lemma.id, {lemma, canvasMode: sec.canvas_mode});
+    }
+  }
+  for (const lemma of FOUNDATIONS_SECTION_SPEC.lemmas) {
+    if (!lemmaMap.has(lemma.id)) {
+      lemmaMap.set(lemma.id, {lemma, canvasMode: FOUNDATIONS_SECTION_SPEC.canvas_mode});
     }
   }
 

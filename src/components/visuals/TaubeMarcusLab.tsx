@@ -195,9 +195,16 @@ export function TaubeMarcusLab() {
             <span className="font-mono font-semibold text-cobalt">{state.lambdaTotal.toFixed(1)} kcal/mol</span>
           </div>
           <div className="flex justify-between">
+            <span className="text-ink-muted">Driving force <MathFormula latex="\Delta G^\circ" /></span>
+            <span className="font-mono font-semibold text-ink">{state.deltaG0.toFixed(1)} kcal/mol</span>
+          </div>
+          <div className="flex justify-between">
             <span className="text-ink-muted">Barrier <MathFormula latex="\Delta G^\ddagger" /></span>
             <span className="font-mono font-semibold text-crimson-sci">{state.deltaGStar.toFixed(1)} kcal/mol</span>
           </div>
+          <p className="text-[11px] text-ink-subtle leading-snug pt-1">
+            ΔG° is a state function (same on both routes); inner-sphere lowers the barrier only via reorganization/coupling (illustrative parameters).
+          </p>
         </div>
       </div>
     </div>

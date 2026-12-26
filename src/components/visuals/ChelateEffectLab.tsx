@@ -126,9 +126,12 @@ export function ChelateEffectLab({presetParams}: ChelateEffectLabProps) {
             <span className="font-mono font-semibold text-ink">{state.deltaG.toFixed(1)} kJ/mol</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-ink-muted">Formation <MathFormula latex="\log\beta" /></span>
+            <span className="text-ink-muted">Formation <MathFormula latex="\log\beta" /> <span className="text-[11px] text-ink-subtle">(model)</span></span>
             <span className="font-mono font-semibold text-cobalt">{state.logBeta.toFixed(1)}</span>
           </div>
+          <p className="text-[11px] text-ink-subtle leading-snug pt-1">
+            Uses illustrative per-donor enthalpy (−16 kJ/mol) and entropy gain (−11.5 kJ/mol per ring) at 298 K.
+          </p>
         </div>
       </div>
     </div>

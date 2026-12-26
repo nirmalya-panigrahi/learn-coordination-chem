@@ -1,4 +1,4 @@
-import {Compass, LayoutGrid, Menu, X} from 'lucide-react';
+import {Calculator, Compass, LayoutGrid, Menu, X} from 'lucide-react';
 import {useEffect} from 'react';
 import {LEMMA_GUIDES} from '@/src/data/lemmaGuides';
 import type {SectionSpec} from '@/src/types/curriculum';
@@ -8,11 +8,13 @@ interface SidebarProps {
   activeLemmaId: string | null;
   isHomeActive: boolean;
   isPeriodicActive: boolean;
+  isProblemsActive: boolean;
   mobileOpen: boolean;
   onToggleMobile: () => void;
   onCloseMobile: () => void;
   onSelectHome: () => void;
   onSelectPeriodic: () => void;
+  onSelectProblems: () => void;
   onSelectLemma: (lemmaId: string) => void;
 }
 
@@ -21,16 +23,20 @@ function SidebarNavList({
   activeLemmaId,
   isHomeActive,
   isPeriodicActive,
+  isProblemsActive,
   onSelectHome,
   onSelectPeriodic,
+  onSelectProblems,
   onSelectLemma,
 }: {
   sections: SectionSpec[];
   activeLemmaId: string | null;
   isHomeActive: boolean;
   isPeriodicActive: boolean;
+  isProblemsActive: boolean;
   onSelectHome: () => void;
   onSelectPeriodic: () => void;
+  onSelectProblems: () => void;
   onSelectLemma: (lemmaId: string) => void;
 }) {
   let stepCounter = 0;
@@ -64,6 +70,20 @@ function SidebarNavList({
         >
           <LayoutGrid className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Periodic Table</span>
+        </button>
+
+        <button
+          type="button"
+          aria-current={isProblemsActive ? 'page' : undefined}
+          onClick={onSelectProblems}
+          className={`w-full text-left px-2.5 py-2.5 min-h-[40px] rounded-lg text-[13.5px] leading-snug transition-colors cursor-pointer flex items-center gap-2.5 ${
+            isProblemsActive
+              ? 'bg-cobalt-soft/75 text-cobalt font-semibold'
+              : 'text-ink hover:bg-surface-subtle font-medium'
+          }`}
+        >
+          <Calculator className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Olympiad Problems</span>
         </button>
       </div>
 
@@ -110,11 +130,13 @@ export function Sidebar({
   activeLemmaId,
   isHomeActive,
   isPeriodicActive,
+  isProblemsActive,
   mobileOpen,
   onToggleMobile,
   onCloseMobile,
   onSelectHome,
   onSelectPeriodic,
+  onSelectProblems,
   onSelectLemma,
 }: SidebarProps) {
   useEffect(() => {
@@ -177,8 +199,10 @@ export function Sidebar({
           activeLemmaId={activeLemmaId}
           isHomeActive={isHomeActive}
           isPeriodicActive={isPeriodicActive}
+          isProblemsActive={isProblemsActive}
           onSelectHome={onSelectHome}
           onSelectPeriodic={onSelectPeriodic}
+          onSelectProblems={onSelectProblems}
           onSelectLemma={onSelectLemma}
         />
       </aside>
@@ -211,12 +235,17 @@ export function Sidebar({
               activeLemmaId={activeLemmaId}
               isHomeActive={isHomeActive}
               isPeriodicActive={isPeriodicActive}
+              isProblemsActive={isProblemsActive}
               onSelectHome={() => {
                 onSelectHome();
                 onCloseMobile();
               }}
               onSelectPeriodic={() => {
                 onSelectPeriodic();
+                onCloseMobile();
+              }}
+              onSelectProblems={() => {
+                onSelectProblems();
                 onCloseMobile();
               }}
               onSelectLemma={(id) => {

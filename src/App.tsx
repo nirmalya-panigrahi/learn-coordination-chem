@@ -5,12 +5,13 @@ import {HomePage} from '@/src/components/home/HomePage';
 import {Sidebar} from '@/src/components/layout/Sidebar';
 import {ElementDossierPage} from '@/src/components/periodic/ElementDossierPage';
 import {PeriodicTablePage} from '@/src/components/periodic/PeriodicTablePage';
+import {OlympiadProblemsPage} from '@/src/components/problems/OlympiadProblemsPage';
 import {useCurriculum} from '@/src/hooks/useCurriculum';
 import {useElementAtlas} from '@/src/hooks/useElementAtlas';
 import type {LabPreset} from '@/src/types/elements';
 import {organizeInSequence} from '@/src/utils/learningSequence';
 
-type AppView = 'home' | 'concept' | 'periodic' | 'element';
+type AppView = 'home' | 'concept' | 'periodic' | 'element' | 'problems';
 
 export default function App() {
   const {data, loading, error, retry} = useCurriculum();
@@ -41,6 +42,10 @@ export default function App() {
 
     if (hash === 'periodic-table') {
       setActiveView('periodic');
+      return;
+    }
+    if (hash === 'olympiad-problems') {
+      setActiveView('problems');
       return;
     }
     if (hash.startsWith('element/')) {
@@ -75,6 +80,16 @@ export default function App() {
     setActiveLabPreset(null);
     if (window.location.hash !== '#periodic-table') {
       window.history.replaceState(null, '', '#periodic-table');
+    }
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
+  const navigateProblems = () => {
+    setActiveView('problems');
+    setActiveLemmaId(null);
+    setActiveLabPreset(null);
+    if (window.location.hash !== '#olympiad-problems') {
+      window.history.replaceState(null, '', '#olympiad-problems');
     }
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
@@ -170,11 +185,13 @@ export default function App() {
         activeLemmaId={activeView === 'concept' ? activeEntry?.lemma.id ?? null : null}
         isHomeActive={activeView === 'home'}
         isPeriodicActive={activeView === 'periodic' || activeView === 'element'}
+        isProblemsActive={activeView === 'problems'}
         mobileOpen={mobileNavOpen}
         onToggleMobile={() => setMobileNavOpen((v) => !v)}
         onCloseMobile={() => setMobileNavOpen(false)}
         onSelectHome={navigateHome}
         onSelectPeriodic={navigatePeriodicTable}
+        onSelectProblems={navigateProblems}
         onSelectLemma={navigateToLemma}
       />
 
@@ -199,6 +216,8 @@ export default function App() {
               onRetry={retryAtlas}
               onSelectElement={navigateToElement}
             />
+          ) : activeView === 'problems' ? (
+            <OlympiadProblemsPage />
           ) : activeView === 'element' && selectedSymbol && atlas ? (
             <ElementDossierPage
               atlas={atlas}

@@ -50,6 +50,8 @@ const PART_SUMMARIES: Record<string, string> = {
     'Move beyond simply counting unpaired electrons to understand how orbital motion, spin coupling, and bridging atoms shape magnetism.',
   part_stability_reactivity:
     'Finish by seeing why ring-shaped ligands bind so tightly, how platinum swaps partners predictably, and how electrons jump between metals.',
+  part_foundations_tools:
+    'Master the five essential exam toolkits: IUPAC naming, isomer counting & optical activity, the 18-electron rule, octahedral MO diagrams, and stepwise stability constants.',
 };
 
 export function HomePage({sections, totalPages, onSelectLemma}: HomePageProps) {
@@ -142,10 +144,13 @@ export function HomePage({sections, totalPages, onSelectLemma}: HomePageProps) {
           {sections.map((section, sIdx) => {
             const cleanTitle = section.title.replace(/^Part \d+:\s*/, '');
             const summary = PART_SUMMARIES[section.id];
+            const isPartFive = section.id === 'part_foundations_tools';
             return (
               <div
                 key={section.id}
-                className="bg-surface border border-rule rounded-xl p-6 flex flex-col gap-5"
+                className={`bg-surface border border-rule rounded-xl p-6 flex flex-col gap-5 ${
+                  isPartFive ? 'md:col-span-2' : ''
+                }`}
               >
                 <div className="space-y-1.5 border-b border-rule pb-4">
                   <p className="font-mono text-xs font-semibold text-cobalt tabular-nums">
@@ -161,13 +166,13 @@ export function HomePage({sections, totalPages, onSelectLemma}: HomePageProps) {
                   )}
                 </div>
 
-                <ul className="divide-y divide-rule/70">
+                <ul className={isPartFive ? 'grid grid-cols-1 md:grid-cols-2 gap-x-8 divide-y divide-rule/70 md:divide-y-0' : 'divide-y divide-rule/70'}>
                   {section.lemmas.map((lemma) => {
                     runningStep += 1;
                     const stepStr = String(runningStep).padStart(2, '0');
                     const guide = LEMMA_GUIDES[lemma.id];
                     return (
-                      <li key={lemma.id}>
+                      <li key={lemma.id} className={isPartFive ? 'md:border-b md:border-rule/70' : ''}>
                         <button
                           type="button"
                           onClick={() => onSelectLemma(lemma.id)}

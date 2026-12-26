@@ -7,9 +7,9 @@
 ![Vitest](https://img.shields.io/badge/Tests-Vitest%20%2B%20RTL-B45309?style=flat-square)
 ![Deploy](https://img.shields.io/badge/Deploy-GitHub%20Pages-0F172A?style=flat-square&logo=github)
 
-A calm, learning-friendly interactive web atlas for **IChO-level coordination chemistry**, opening with an **Overview & Basics hero page** (interactive octahedral primer, four foundational mental models, and full syllabus roadmap), a **dedicated left sidebar**, a connected **4-part, 12-page learning sequence**, and a **full 118-element Interactive Periodic Table** covering **51 elements and 89 flagship complexes** with full-page dossiers, analytical/redox cards, exam traps, and clue-based practice checks.
+A calm, learning-friendly interactive web atlas for **IChO-level coordination chemistry**, opening with an **Overview & Basics hero page** (interactive octahedral primer, four foundational mental models, and full syllabus roadmap), a **dedicated left sidebar**, a connected **5-part, 17-page learning sequence**, a **full 118-element Interactive Periodic Table** covering **51 elements and 89 flagship complexes** with full-page dossiers, and a dedicated **Olympiad Problems** numeric practice page.
 
-## Connected Learning Sequence (4 Parts · 12 Pages)
+## Connected Learning Sequence (5 Parts · 17 Pages)
 
 1. **Part 1 — Bonding, Splitting & Geometry**
    - `01` High-Spin vs. Low-Spin Crossover ($\Delta_o$ vs. $\Pi_{\mathrm{eff}}$, $\mu_{\mathrm{so}}$)
@@ -27,6 +27,16 @@ A calm, learning-friendly interactive web atlas for **IChO-level coordination ch
    - `10` Chelate, Strain & Macrocyclic Energetics ($\kappa^1$–$\kappa^6$, $\Delta G^\circ$)
    - `11` Square-Planar Substitution & Trans-Effect ($16e^- \to 18e^-\text{ TBP} \to 16e^-$)
    - `12` Lability, Taube Inner-Sphere Bridge & Marcus Reorganization ($\lambda_{\mathrm{in}} \propto \Delta r^2$)
+5. **Part 5 — Nomenclature, Structure, Counting & Equilibria**
+   - `13` IUPAC Nomenclature of Complexes (practice checker & ligand order)
+   - `14` Isomer Counting & Optical Activity (geometric & enantiomer pairs)
+   - `15` The 18-Electron Rule & Cluster M–M Bond Counting
+   - `16` Octahedral Molecular Orbital Diagram ($\sigma$ and $\pi$ bonding)
+   - `17` Stepwise Stability Constants ($K_1 \dots K_n$, $\beta_n$, speciation $\alpha_n(\mathrm{pL})$)
+
+## Worked Olympiad Numerical Problems
+
+- Dedicated **Olympiad Problems** sidebar page (`#olympiad-problems`) with **8 verified numerical problems**, category filters, tolerance-checked inputs, hints, expandable KaTeX step-by-step derivations, and local progress persistence (`localStorage`).
 
 ## Interactive Periodic Table & Element Dossiers
 
@@ -43,14 +53,15 @@ flowchart TD
     V4["public/assets/aistudio/icho-coord-3..7.json\nElement Datasets (v4–v8)"] --> AtlasHook["useElementAtlas Hook\nMerge · 5 Errata Patches · Extensions"]
     Hook --> App["App Shell\nSidebar Navigation & Hash Routing"]
     AtlasHook --> App
-    Guides["src/data/lemmaGuides.ts + lemmaGuidesV2.ts\nKaTeX Explanations & Symbol Glossary"] --> Page["ConceptPage\nOne Concept Per Page + Preset Banner"]
+    Guides["src/data/lemmaGuides.ts + lemmaGuidesV2.ts\n+ foundationsCurriculum.ts (KaTeX Guides)"] --> Page["ConceptPage\nOne Concept Per Page + Preset Banner"]
     App --> Page
     App --> PT["PeriodicTablePage\n118-Element Grid · Filters · Clue Quiz"]
     App --> Dossier["ElementDossierPage\nRedox SVG · Isomer Rules · Traps · Try in Lab"]
+    App --> Prob["OlympiadProblemsPage\n8 Worked Numerical Problems"]
     Page --> Math["MathFormula / MathText\nKaTeX + Inline Emphasis"]
     Page --> Switch["VisualLabSwitch"]
-    Switch --> Labs["12 Interactive SVG Labs\nPreset-Enabled Sliders"]
-    Labs --> Engine["chemistryMath.ts + chemistryMathV2.ts\nPure Physics & Chemistry Equations"]
+    Switch --> Labs["17 Interactive SVG Labs\nPreset-Enabled Sliders"]
+    Labs --> Engine["chemistryMath.ts + chemistryMathV2.ts\n+ foundationsMath.ts"]
 ```
 
 ## Getting Started

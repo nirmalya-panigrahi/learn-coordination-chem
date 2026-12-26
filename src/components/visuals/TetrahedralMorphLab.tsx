@@ -21,8 +21,8 @@ export function TetrahedralMorphLab() {
     {x: 130 - pr * 0.35, y: 125 + pz - pr * 0.42, front: false, label: 'L₄'},
   ];
 
-  // Orbital energy ladder mapping: energy [-0.6 .. +0.8] -> y [230 .. 38]
-  const mapE = (e: number) => 152 - e * 140;
+  // Orbital energy ladder mapping: energy [-0.55 .. +1.30] Δ_o -> y [212 .. 42]
+  const mapE = (e: number) => 162 - e * 92;
 
   // Build UV-Vis Gaussian band representing molar absorptivity epsilon_max
   const specPoints: string[] = [];
@@ -104,35 +104,42 @@ export function TetrahedralMorphLab() {
           {/* Energy Splitting Levels */}
           <svg viewBox="0 0 280 250" className="w-full h-auto bg-canvas rounded-lg border border-rule" role="img" aria-label="d-orbital energy splitting levels">
             <text x="140" y="22" textAnchor="middle" className="fill-slate-600 text-[11px] font-medium">
-              d-Orbital Levels (Barycenter = 0)
+              d-Orbital Levels (Δ₀ units, Barycenter = 0)
             </text>
             <line x1="28" y1={mapE(0)} x2="255" y2={mapE(0)} stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="4 4" />
             <text x="252" y={mapE(0) - 5} textAnchor="end" className="fill-slate-400 text-[9px] font-mono">0</text>
             {state.levels.map((lvl) => {
               const y = mapE(lvl.energy);
               const color = lvl.group === 't2' ? '#0369a1' : '#b45309';
+              const isNearPlanarBottom = angleDeg <= 96 && (lvl.label === 'd_{z^2}' || lvl.label === 'd_{xz}, d_{yz}');
+              const textOffset = isNearPlanarBottom ? (lvl.label === 'd_{z^2}' ? -2 : 8) : 3.5;
+              const labelText = `${lvl.label.replace(/[_^{}]/g, '')}${lvl.degeneracy === 2 ? ' (×2)' : ''}`;
               return (
                 <g key={lvl.label}>
                   <line x1="56" y1={y} x2="152" y2={y} stroke={color} strokeWidth="3" strokeLinecap="round" />
-                  <text x="162" y={y + 3.5} className="fill-slate-800 text-[10px] font-mono font-medium">
-                    {lvl.label.replace(/[_^{}]/g, '')} {lvl.degeneracy === 2 ? '(×2)' : ''}
+                  <text x="160" y={y + textOffset} className="fill-slate-800 text-[9.5px] font-mono font-medium">
+                    {labelText}
                   </text>
-                  <text x="48" y={y + 3.5} textAnchor="end" className="fill-slate-500 text-[9px] font-mono">
+                  <text x="49" y={y + textOffset} textAnchor="end" className="fill-slate-500 text-[8.5px] font-mono">
                     {lvl.energy >= 0 ? `+${lvl.energy.toFixed(2)}` : lvl.energy.toFixed(2)}
                   </text>
                 </g>
               );
             })}
-            <text x="140" y="234" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">
-              Σ gᵢEᵢ = {Math.abs(state.barycenterSum).toFixed(4)} (conserved)
+            <text x="140" y="236" textAnchor="middle" className="fill-slate-500 text-[9.5px] font-mono">
+              Σ gᵢEᵢ = {Math.abs(state.barycenterSum).toFixed(4)} · cube-corner axes
             </text>
           </svg>
         </div>
 
+        <p className="text-[11px] text-ink-muted leading-snug bg-canvas border border-rule rounded-lg px-3 py-2">
+          <strong>Axis convention:</strong> Uses tetrahedral cube-corner axes (ligands sit on the xy diagonals at 90°). Therefore <span className="font-mono">d_xy</span> points directly at the ligands and rises to <span className="font-mono">+1.23 Δ₀</span> — playing the role of <span className="font-mono">d_(x²−y²)</span> in standard axis-aligned square-planar diagrams.
+        </p>
+
         {/* Molar Absorptivity (Laporte) Curve */}
         <div className="border-t border-rule pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
-            <span className="font-medium text-ink">Simulated d–d Molar Absorptivity Band</span>
+            <span className="font-medium text-ink">Illustrative d–d Molar Absorptivity Band (qualitative model)</span>
             <span className="font-mono tabular-nums text-cobalt font-semibold">
               <MathFormula latex={`\\varepsilon_{\\max} \\approx ${state.epsilonMax}\\;\\mathrm{M^{-1}cm^{-1}}`} />
             </span>

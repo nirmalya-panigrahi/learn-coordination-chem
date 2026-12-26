@@ -9,15 +9,23 @@ import {
 } from '@/src/utils/chemistryMathV2';
 
 describe('chemistryMathV2 — Blue Pill (happy-path physics)', () => {
-  it('lowers nu(CO) and raises M-C bond order as metal becomes more electron-rich', () => {
+  it('lowers nu(CO) and raises M-C bond order as metal becomes more electron-rich, including non-classical >2143 cm^-1', () => {
     const vMinus = computeBackbondingState(-1, 5);
     const crZero = computeBackbondingState(0, 5);
     const mnPlus = computeBackbondingState(1, 5);
+    const fe2Plus = computeBackbondingState(2, 5);
 
     expect(vMinus.nuCO).toBeLessThan(crZero.nuCO);
     expect(crZero.nuCO).toBeLessThan(mnPlus.nuCO);
+    expect(mnPlus.nuCO).toBeLessThan(2143);
     expect(vMinus.mcBondOrder).toBeGreaterThan(mnPlus.mcBondOrder);
     expect(vMinus.coBondOrder).toBeLessThan(mnPlus.coBondOrder);
+
+    // Non-classical carbonyl [Fe(CO)6]2+ absorbs above free CO (2143 cm^-1)
+    expect(fe2Plus.nuCO).toBeGreaterThan(2143);
+    expect(fe2Plus.nuCO).toBeCloseTo(2204, 0);
+    expect(fe2Plus.isNonClassical).toBe(true);
+    expect(fe2Plus.piBackdonationPercent).toBe(0);
 
     // Slipping eta^5 -> eta^3 opens 2e^-
     expect(computeBackbondingState(0, 3).electronCount).toBe(16);
@@ -33,14 +41,15 @@ describe('chemistryMathV2 — Blue Pill (happy-path physics)', () => {
     expect(gd.muEff300K).toBeCloseTo(7.94, 2);
   });
 
-  it('predicts antiferromagnetic chi*T drop on cooling for negative J', () => {
+  it('predicts exact Bleaney-Bowers Curie limit (~0.812 cm^3 K mol^-1 at J=0, g=2.08) and AF drop on cooling', () => {
     const af = computeExchangeCoupling(-150);
     expect(af.groundSpin).toBe(0);
     expect(af.singletTripletGap).toBe(300);
     expect(bleaneyBowersChiT(20, -150)).toBeLessThan(bleaneyBowersChiT(300, -150));
 
-    // Uncoupled Curie limit is temperature-independent
-    expect(bleaneyBowersChiT(50, 0)).toBeCloseTo(bleaneyBowersChiT(300, 0), 4);
+    // Uncoupled Curie limit per dimer (2 * S=1/2 with g=2.08): ~0.8115 cm^3 K mol^-1
+    expect(bleaneyBowersChiT(300, 0, 2.08)).toBeCloseTo(0.8115, 3);
+    expect(bleaneyBowersChiT(50, 0, 2.08)).toBeCloseTo(bleaneyBowersChiT(300, 0, 2.08), 4);
   });
 
   it('models translational entropy gain and strain penalty in chelate effect', () => {

@@ -50,7 +50,7 @@ export const LEMMA_GUIDES_V2: Record<string, LemmaGuide> = {
       'Net $\\mathrm{M{-}L}$ bond order rises monotonically as $\\sigma$ donation and $\\pi^*$ back-donation reinforce each other.',
     ],
     boundaryLimitsMath: [
-      'High-valent $d^0$ limit (e.g., $[\\mathrm{Ti(CO)_6}]^{2+}$): zero $d_\\pi$ electrons available for back-donation, so $\\mathrm{CO}$ binds poorly or dissociates.',
+      'Weakly back-donating & non-classical limit: $\\mathrm{Ti(II)}$ in $[\\mathrm{Ti(CO)_6}]^{2+}$ is $d^2$ (very weak $\\pi^*$ donation), while true $d^0$ ions have zero $d_\\pi$ electrons. In **non-classical carbonyls** such as $[\\mathrm{Fe(CO)_6}]^{2+}$ ($\\nu(\\mathrm{CO}) \\approx 2204\\;\\mathrm{cm^{-1}}$), $\\sigma$ donation and electrostatic polarization push $\\nu(\\mathrm{CO})$ *above* free $\\mathrm{CO}$ ($2143\\;\\mathrm{cm^{-1}}$).',
       'Bridging $\\mu_2\\text{-CO}$ and $\\mu_3\\text{-CO}$: multiple metal donors push extra electron density into $\\pi^*$, shifting $\\nu(\\mathrm{CO})$ below terminal bands.',
       '$17\\,e^-$ / $19\\,e^-$ radical traps: odd-electron organometallics rapidly dimerize, abstract $\\mathrm{H}^\\bullet$, or trigger ring slippage to regain closed-shell stability.',
     ],

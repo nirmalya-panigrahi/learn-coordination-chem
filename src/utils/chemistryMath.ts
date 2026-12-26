@@ -18,6 +18,10 @@ export interface SpinConfigurationResult {
   lsTotalCm1: number;
   hasCrossover: boolean;
   spinState: SpinStateLabel;
+  tempK: number;
+  degeneracyRatio: number;
+  deltaSvibJmolK: number;
+  deltaStotalJmolK: number;
   boltzmannHSFraction: number;
   termHint: string;
 }
@@ -103,14 +107,31 @@ function getGroundTermLabel(dCount: number, isLowSpin: boolean): string {
   return mapHS[dCount] ?? '^1A_{1g}';
 }
 
+function getElectronicDegeneracyRatio(dCount: number): number {
+  // Ratio g_HS / g_LS = [(2S_HS+1)*g_orb(HS)] / [(2S_LS+1)*g_orb(LS)] in Oh
+  const ratios: Record<number, number> = {
+    4: 10 / 9, // 5Eg (5*2) vs 3T1g (3*3)
+    5: 6 / 6, // 6A1g (6*1) vs 2T2g (2*3)
+    6: 15 / 1, // 5T2g (5*3) vs 1A1g (1*1)
+    7: 12 / 4, // 4T1g (4*3) vs 2Eg (2*2)
+  };
+  return ratios[dCount] ?? 1;
+}
+
+const GAS_CONST_J = 8.31446; // J mol^-1 K^-1
+const KB_CM1_PER_K = 0.69503; // cm^-1 K^-1
+const J_TO_CM1 = KB_CM1_PER_K / GAS_CONST_J; // ≈ 0.083593 cm^-1 / (J mol^-1)
+
 export function computeSpinConfiguration(
   dCountRaw: number,
   deltaORaw: number,
-  pairingEnergyRaw: number
+  pairingEnergyRaw: number,
+  tempKRaw = 298
 ): SpinConfigurationResult {
   const dCount = Math.floor(clamp(dCountRaw, 0, 10));
   const deltaO = clamp(deltaORaw, 0, 40000);
   const piEff = clamp(pairingEnergyRaw, 8000, 32000);
+  const tempK = clamp(tempKRaw, 50, 600);
 
   const hs = getOccupancies(dCount, false);
   const ls = getOccupancies(dCount, true);
@@ -122,13 +143,20 @@ export function computeSpinConfiguration(
   const hsTotalCm1 = hsLfseFactor * deltaO + hs.pairedPairs * piEff;
   const lsTotalCm1 = lsLfseFactor * deltaO + ls.pairedPairs * piEff;
 
-  // At 298 K, k_B T ≈ 207.2 cm^-1
-  const kBT = 207.2;
+  // Include both electronic spin/orbital degeneracy (g_HS / g_LS) and typical
+  // vibrational entropy from softer M-L bonds in the high-spin state (~40 J mol^-1 K^-1)
+  const kBT = KB_CM1_PER_K * tempK;
+  const degeneracyRatio = hasCrossover ? getElectronicDegeneracyRatio(dCount) : 1;
+  const deltaSvibJmolK = hasCrossover ? 40 : 0;
+  const deltaSelectJmolK = hasCrossover ? GAS_CONST_J * Math.log(degeneracyRatio) : 0;
+  const deltaStotalJmolK = Number((deltaSelectJmolK + deltaSvibJmolK).toFixed(1));
+
   let boltzmannHSFraction = 1;
   if (hasCrossover) {
-    const diff = (lsTotalCm1 - hsTotalCm1) / kBT; // positive => HS lower energy
-    const clampedDiff = clamp(diff, -40, 40);
-    boltzmannHSFraction = 1 / (1 + Math.exp(-clampedDiff));
+    // Delta G (HS - LS) = (E_HS - E_LS) - T * Delta S_total
+    const deltaGHsMinusLs = hsTotalCm1 - lsTotalCm1 - tempK * deltaStotalJmolK * J_TO_CM1;
+    const exponent = clamp(deltaGHsMinusLs / kBT, -40, 40);
+    boltzmannHSFraction = 1 / (1 + Math.exp(exponent));
   }
 
   const nearCrossover = hasCrossover && Math.abs(deltaO - piEff) <= 600;
@@ -170,6 +198,10 @@ export function computeSpinConfiguration(
     lsTotalCm1: Math.round(lsTotalCm1),
     hasCrossover,
     spinState,
+    tempK,
+    degeneracyRatio,
+    deltaSvibJmolK,
+    deltaStotalJmolK,
     boltzmannHSFraction,
     termHint: getGroundTermLabel(dCount, chooseLS),
   };
@@ -199,27 +231,29 @@ export function computeTetraAngleMorph(angleRaw: number): AngleMorphResult {
   const devFromTd = (angleDeg - 109.47) / (109.47 - 90); // -1 at 90 deg, 0 at Td, +0.54 at 120 deg
   const flatten = clamp(-devFromTd, -0.6, 1.0); // +1 at 90 deg (D4h)
 
-  // Normalized to Delta_o = 1.0
-  // At Td (flatten = 0): e = -0.2667 (x2), t2 = +0.1778 (x3); gap = 4/9 = 0.4444
-  // At D4h (flatten = 1): d_x2-y2 (+0.68), d_xy (-0.10), d_xz/yz (-0.30 x2), d_z2 (+0.02) -> sum = 0
+  // Normalized to Delta_o = 1.0 using standard tetrahedral cube-corner axes
+  // (x, y, z pass through cube faces; ligands lie along xy diagonals when flattened to 90 deg).
+  // At Td (flatten = 0): e = -0.2667 (x2), t2 = +0.1778 (x3); gap = 4/9 = 0.4444.
+  // At D4h (flatten = 1, textbook CFT values for diagonal ligands, sum = 0):
+  //   d_xy (+1.228), d_x2-y2 (+0.228), d_z2 (-0.428), d_xz/yz (-0.514 x2).
   let e_x2y2: number;
   let e_xy: number;
   let e_xz_yz: number;
   let e_z2: number;
 
   if (flatten >= 0) {
-    // Td (0) -> D4h (1)
+    // Td (0) -> D4h (1): d_xy points straight at the four diagonal ligands and rises to the top
     const t = flatten;
-    e_x2y2 = -0.2667 * (1 - t) + 0.68 * t;
-    e_z2 = -0.2667 * (1 - t) + 0.02 * t;
-    e_xy = 0.1778 * (1 - t) - 0.10 * t;
-    e_xz_yz = 0.1778 * (1 - t) - 0.30 * t;
+    e_xy = 0.1778 * (1 - t) + 1.228 * t;
+    e_x2y2 = -0.2667 * (1 - t) + 0.228 * t;
+    e_z2 = -0.2667 * (1 - t) - 0.428 * t;
+    e_xz_yz = 0.1778 * (1 - t) - 0.514 * t;
   } else {
-    // Td (0) -> elongated D2d (flatten < 0, angle > 109.47)
+    // Td (0) -> elongated D2d (flatten < 0, angle > 109.47): ligands move closer to z-axis
     const s = Math.abs(flatten);
-    e_x2y2 = -0.2667 * (1 - s) - 0.42 * s;
-    e_z2 = -0.2667 * (1 - s) - 0.11 * s;
-    e_xy = 0.1778 * (1 - s) + 0.05 * s;
+    e_xy = 0.1778 * (1 - s) - 0.16 * s;
+    e_x2y2 = -0.2667 * (1 - s) - 0.44 * s;
+    e_z2 = -0.2667 * (1 - s) + 0.12 * s;
     e_xz_yz = 0.1778 * (1 - s) + 0.24 * s;
   }
 
@@ -294,6 +328,7 @@ export interface TSDiagramModel {
   groundRight: string | null;
   defaultB: number;
   cOverB: number;
+  isExact: boolean;
   curves: TSCurve[];
   note: string;
 }
@@ -319,6 +354,7 @@ export function getTanabeSuganoModel(dCountRaw: number): TSDiagramModel {
       groundRight: null,
       defaultB: 1041,
       cOverB: 4.71,
+      isExact: true,
       note: 'No spin crossover exists in strict Oh symmetry. The exact analytical secular determinant governs the curvature of both ³T₁g states.',
       curves: [
         { id: '3A2g', label: '³A₂g (ground)', latex: '^3A_{2g}', color: '#0f172a', spinAllowed: true, isGround: true, evalEB: () => 0 },
@@ -344,6 +380,7 @@ export function getTanabeSuganoModel(dCountRaw: number): TSDiagramModel {
       groundRight: null,
       defaultB: 918,
       cOverB: 4.5,
+      isExact: true,
       note: 'Same quartet-state secular math as d⁸ triplets. The sharp spin-forbidden ²Eg line causes the famous ruby fluorescence.',
       curves: [
         { id: '4A2g', label: '⁴A₂g (ground)', latex: '^4A_{2g}', color: '#0f172a', spinAllowed: true, isGround: true, evalEB: () => 0 },
@@ -355,13 +392,14 @@ export function getTanabeSuganoModel(dCountRaw: number): TSDiagramModel {
     };
   }
 
-  // d2 exact secular determinant (V(III))
+  // d2 exact secular determinant (V(III), free-ion 3F = 0, 3P = 15B)
   if (d === 2) {
-    const e1 = (x: number) => (-15 + 1.2 * x - Math.sqrt(225 + 18 * x + x * x)) / 2;
+    // 3T1g matrix: [[15, 0.4x], [0.4x, -0.6x]] relative to 3F barycenter
+    const e0 = (x: number) => (15 - 0.6 * x - Math.sqrt(225 + 18 * x + x * x)) / 2;
     const t1F = () => 0;
-    const t2 = (x: number) => 0.8 * x - e1(x) - 15;
+    const t2 = (x: number) => 0.2 * x - e0(x);
     const t1P = (x: number) => Math.sqrt(225 + 18 * x + x * x);
-    const a2 = (x: number) => 1.8 * x - e1(x) - 15;
+    const a2 = (x: number) => 1.2 * x - e0(x);
     return {
       dCount: 2,
       title: 'd² Octahedral — V(III) Archetype',
@@ -372,12 +410,13 @@ export function getTanabeSuganoModel(dCountRaw: number): TSDiagramModel {
       groundRight: null,
       defaultB: 861,
       cOverB: 4.42,
-      note: 'Because the ground state is ³T₁g(F), non-crossing pushes it downward while ³T₁g(P) curves steeply upward.',
+      isExact: true,
+      note: 'All three states originating from ³F (³T₁g, ³T₂g, ³A₂g) start at 0 at Δ₀/B = 0, while ³T₁g(P) starts at 15B. Exact secular math curves both ³T₁g states apart.',
       curves: [
         { id: '3T1gF', label: '³T₁g(F) (ground)', latex: '^3T_{1g}(F)', color: '#0f172a', spinAllowed: true, isGround: true, evalEB: t1F },
-        { id: '3T2g', label: '³T₂g (ν₁)', latex: '^3T_{2g}', color: '#0369a1', spinAllowed: true, evalEB: (x) => Math.max(0, t2(x) + 15) },
-        { id: '3T1gP', label: '³T₁g(P) (ν₂)', latex: '^3T_{1g}(P)', color: '#be123c', spinAllowed: true, evalEB: (x) => Math.max(0, t1P(x)) },
-        { id: '3A2g', label: '³A₂g (ν₃)', latex: '^3A_{2g}', color: '#b45309', spinAllowed: true, evalEB: (x) => Math.max(0, a2(x) + 15) },
+        { id: '3T2g', label: '³T₂g (ν₁)', latex: '^3T_{2g}', color: '#0369a1', spinAllowed: true, evalEB: t2 },
+        { id: '3T1gP', label: '³T₁g(P) (ν₂)', latex: '^3T_{1g}(P)', color: '#be123c', spinAllowed: true, evalEB: t1P },
+        { id: '3A2g', label: '³A₂g (ν₃)', latex: '^3A_{2g}', color: '#b45309', spinAllowed: true, evalEB: a2 },
       ],
     };
   }
@@ -395,7 +434,8 @@ export function getTanabeSuganoModel(dCountRaw: number): TSDiagramModel {
       groundRight: '^1A_{1g}',
       defaultB: 917,
       cOverB: 4.41,
-      note: 'At Δ₀/B ≈ 20, the ground state jumps discontinuously from high-spin ⁵T₂g to diamagnetic low-spin ¹A₁g.',
+      isExact: false,
+      note: 'Qualitative schematic only: piecewise approximation showing the ground-state jump from high-spin ⁵T₂g to low-spin ¹A₁g near Δ₀/B ≈ 20.',
       curves: [
         { id: 'ground', label: 'Ground (⁵T₂g | ¹A₁g)', latex: '^5T_{2g} / ^1A_{1g}', color: '#0f172a', spinAllowed: true, isGround: true, evalEB: () => 0 },
         { id: '5Eg', label: '⁵Eg (HS ν₁)', latex: '^5E_g', color: '#0369a1', spinAllowed: true, evalEB: (x) => (x < cx ? x : 2.1 * (x - cx) + 20) },
@@ -419,7 +459,8 @@ export function getTanabeSuganoModel(dCountRaw: number): TSDiagramModel {
       groundRight: '^2T_{2g}',
       defaultB: 860,
       cOverB: 4.48,
-      note: 'High-spin d⁵ has NO spin-allowed d–d transitions (pale pink Mn(II))! Past Δ₀/B ≈ 28, low-spin ²T₂g unlocks spin-allowed bands.',
+      isExact: false,
+      note: 'Qualitative schematic only: high-spin d⁵ has NO spin-allowed d–d transitions (pale pink Mn(II)) until crossover past Δ₀/B ≈ 28.',
       curves: [
         { id: 'ground', label: 'Ground (⁶A₁g | ²T₂g)', latex: '^6A_{1g} / ^2T_{2g}', color: '#0f172a', spinAllowed: true, isGround: true, evalEB: () => 0 },
         { id: '4T1g', label: '⁴T₁g (HS forb.)', latex: '^4T_{1g}', color: '#0369a1', spinAllowed: false, evalEB: (x) => (x < cx ? Math.max(4, 34 - 0.72 * x) : Math.max(6, 0.35 * x + 4)) },
@@ -443,7 +484,8 @@ export function getTanabeSuganoModel(dCountRaw: number): TSDiagramModel {
       groundRight: '^3T_{1g}',
       defaultB: 830,
       cOverB: 4.5,
-      note: 'High-spin d⁴ shows a single allowed ⁵T₂g ← ⁵Eg transition (often split by strong Jahn-Teller distortion). Crossover occurs near Δ₀/B ≈ 27.',
+      isExact: false,
+      note: 'Qualitative schematic only: high-spin d⁴ shows one allowed ⁵T₂g ← ⁵Eg band (often Jahn-Teller split) before crossover near Δ₀/B ≈ 27.',
       curves: [
         { id: 'ground', label: 'Ground (⁵Eg | ³T₁g)', latex: '^5E_g / ^3T_{1g}', color: '#0f172a', spinAllowed: true, isGround: true, evalEB: () => 0 },
         { id: '5T2g', label: '⁵T₂g (HS ν₁)', latex: '^5T_{2g}', color: '#0369a1', spinAllowed: true, evalEB: (x) => (x < cx ? x : 1.05 * x + 2) },
@@ -465,7 +507,8 @@ export function getTanabeSuganoModel(dCountRaw: number): TSDiagramModel {
     groundRight: '^2E_g',
     defaultB: 971,
     cOverB: 4.63,
-    note: 'Below Δ₀/B ≈ 22, Co(II) is high-spin ⁴T₁g(F) with three quartet bands. Above the line, low-spin ²Eg emerges with strong Jahn-Teller activity.',
+    isExact: false,
+    note: 'Qualitative schematic only: below Δ₀/B ≈ 22, Co(II) is high-spin ⁴T₁g(F); above it, low-spin ²Eg emerges with strong Jahn-Teller activity.',
     curves: [
       { id: 'ground', label: 'Ground (⁴T₁g | ²Eg)', latex: '^4T_{1g} / ^2E_g', color: '#0f172a', spinAllowed: true, isGround: true, evalEB: () => 0 },
       { id: '4T2g', label: '⁴T₂g (HS ν₁)', latex: '^4T_{2g}', color: '#0369a1', spinAllowed: true, evalEB: (x) => (x < cx ? 0.86 * x : 0.7 * x + 5) },
@@ -680,27 +723,27 @@ export const TRANS_LIGAND_SERIES: TransLigandSpec[] = [
     latex: '\\mathrm{H_2O}',
     barrierKcal: 24.5,
     relativeRate: '1×',
-    mechanismNote: 'Weak σ-donor with no π-acidity; transition state receives minimal stabilization.',
+    mechanismNote: 'Weak σ-donor with no π-acidity; transition state receives minimal stabilization. (Illustrative barrier/rate model.)',
     transInfluenceRank: 1,
     piAcceptor: false,
   },
   {
     index: 1,
-    label: 'Cl⁻',
-    latex: '\\mathrm{Cl^-}',
-    barrierKcal: 20.8,
-    relativeRate: '~500×',
-    mechanismNote: 'Moderate σ/π donor; weakly lowers the barrier relative to aqua ligand.',
+    label: 'NH₃',
+    latex: '\\mathrm{NH_3}',
+    barrierKcal: 21.8,
+    relativeRate: '~10²×',
+    mechanismNote: 'Pure σ-donor; weaker kinetic trans-director than Cl⁻. That is why [PtCl₄]²⁻ + 2 NH₃ yields cisplatin instead of transplatin.',
     transInfluenceRank: 2,
     piAcceptor: false,
   },
   {
     index: 2,
-    label: 'NH₃',
-    latex: '\\mathrm{NH_3}',
-    barrierKcal: 19.6,
-    relativeRate: '~3×10³×',
-    mechanismNote: 'Pure σ-donor; stronger trans to Cl⁻ directs selective cisplatin formation steps.',
+    label: 'Cl⁻',
+    latex: '\\mathrm{Cl^-}',
+    barrierKcal: 19.4,
+    relativeRate: '~5×10³×',
+    mechanismNote: 'Stronger trans-effect than NH₃: in [PtCl₃(NH₃)]⁻, the second NH₃ substitutes trans to Cl⁻ to give cis-[PtCl₂(NH₃)₂] (cisplatin).',
     transInfluenceRank: 3,
     piAcceptor: false,
   },
@@ -709,8 +752,8 @@ export const TRANS_LIGAND_SERIES: TransLigandSpec[] = [
     label: 'PR₃',
     latex: '\\mathrm{PR_3}',
     barrierKcal: 14.2,
-    relativeRate: '~10⁷×',
-    mechanismNote: 'Strong σ-donor AND moderate π-acceptor; strongly stabilizes the equatorial plane of the TBP TS.',
+    relativeRate: '~3×10⁷×',
+    mechanismNote: 'Strong σ-donor AND moderate π-acceptor; strongly stabilizes the equatorial plane of the TBP transition state.',
     transInfluenceRank: 5,
     piAcceptor: true,
   },
@@ -719,8 +762,8 @@ export const TRANS_LIGAND_SERIES: TransLigandSpec[] = [
     label: 'CN⁻ / CO',
     latex: '\\mathrm{CN^- / CO}',
     barrierKcal: 11.4,
-    relativeRate: '~10⁹×',
-    mechanismNote: 'Powerful π-acceptor drains excess electron density from the 18e⁻ trigonal-bipyramidal TS.',
+    relativeRate: '~4×10⁹×',
+    mechanismNote: 'Powerful π-acceptor drains excess electron density from the 18e⁻ trigonal-bipyramidal transition state.',
     transInfluenceRank: 4,
     piAcceptor: true,
   },
@@ -788,7 +831,8 @@ export function computeMarcusRedox(pathwayToggleRaw: number, deltaRRaw: number):
   const lambdaIn = 420 * deltaR * deltaR; // kcal/mol (0 -> 51.5 kcal/mol)
   const lambdaOut = isInnerSphere ? 9.5 : 14.0;
   const lambdaTotal = Math.max(1.5, lambdaIn + lambdaOut);
-  const deltaG0 = isInnerSphere ? -6.0 : -4.0;
+  // Delta G0 is a state function: identical reactants and products have the same Delta G0 on both routes
+  const deltaG0 = -4.0;
 
   // Classic Marcus activation barrier: (lambda + Delta G0)^2 / (4 * lambda)
   const deltaGStar = Math.pow(lambdaTotal + deltaG0, 2) / (4 * lambdaTotal);

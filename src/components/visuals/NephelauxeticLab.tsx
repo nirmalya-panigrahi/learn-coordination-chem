@@ -192,7 +192,7 @@ export function NephelauxeticLab() {
             <span className="font-mono font-semibold text-ink">{state.cloudRadiusScale.toFixed(2)}×</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-ink-muted">LMCT onset</span>
+            <span className="text-ink-muted">LMCT onset <span className="text-[11px] text-ink-subtle">(illustrative)</span></span>
             <span className="font-mono font-semibold text-crimson-sci">
               {state.ctEdgeNm} nm ({Math.round(state.ctEdgeCm1 / 1000)}k cm⁻¹)
             </span>

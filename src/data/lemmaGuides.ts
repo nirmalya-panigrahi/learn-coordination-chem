@@ -1,3 +1,4 @@
+import {FOUNDATIONS_GUIDES, FOUNDATIONS_SHORT_LABELS} from '@/src/data/foundationsCurriculum';
 import {LEMMA_GUIDES_V2, SECTION_SHORT_LABELS_V2} from '@/src/data/lemmaGuidesV2';
 import type {LemmaGuide} from '@/src/types/curriculum';
 
@@ -7,6 +8,7 @@ export const SECTION_SHORT_LABELS: Record<string, string> = {
   sec_jt_vibronic: 'Jahn-Teller',
   sec_mech_rxn: 'Mechanisms',
   ...SECTION_SHORT_LABELS_V2,
+  ...FOUNDATIONS_SHORT_LABELS,
 };
 
 const LEMMA_GUIDES_V1: Record<string, LemmaGuide> = {
@@ -41,10 +43,10 @@ const LEMMA_GUIDES_V1: Record<string, LemmaGuide> = {
         formula: '\\Delta E_{\\mathrm{LS}-\\mathrm{HS}} = \\Delta p\\,(\\Pi_{\\mathrm{eff}} - \\Delta_o)',
       },
       {
-        title: 'Why real crossover complexes show hysteresis',
+        title: 'Why real crossover complexes respond to temperature',
         explanation:
-          'Right near $\\Delta_o \\approx \\Pi_{\\mathrm{eff}}$, thermal energy ($k_B T \\approx 207\\;\\mathrm{cm^{-1}}$ at $298\\;\\mathrm{K}$) populates both states via a Boltzmann distribution. Because low-spin complexes have shorter $\\mathrm{M{-}L}$ bonds (empty $\\sigma^*$ $e_g$ orbitals), cooperative lattice forces create a thermal hysteresis loop as temperature changes.',
-        formula: 'f_{\\mathrm{HS}}(T) = \\frac{1}{1 + \\exp\\!\\left(-\\dfrac{E_{\\mathrm{LS}} - E_{\\mathrm{HS}}}{k_B T}\\right)}',
+          'Right near $\\Delta_o \\approx \\Pi_{\\mathrm{eff}}$, thermal energy ($k_B T \\approx 207\\;\\mathrm{cm^{-1}}$ at $298\\;\\mathrm{K}$) competes against the enthalpy gap. Crucially, the high-spin state carries **higher electronic degeneracy** ($g_{\\mathrm{HS}}/g_{\\mathrm{LS}} = 15$ for $d^6$) and **higher vibrational entropy** (longer, softer $\\mathrm{M{-}L}$ bonds), so $\\Delta G(T) = \\Delta H - T\\Delta S$ shifts toward high-spin as temperature increases.',
+        formula: 'f_{\\mathrm{HS}}(T) = \\frac{1}{1 + \\exp\\!\\left(\\dfrac{\\Delta H - T\\Delta S_{\\mathrm{tot}}}{k_B T}\\right)}, \\quad \\Delta S_{\\mathrm{tot}} = R\\ln\\!\\frac{g_{\\mathrm{HS}}}{g_{\\mathrm{LS}}} + \\Delta S_{\\mathrm{vib}}',
       },
     ],
     invariantsMath: [
@@ -100,7 +102,7 @@ const LEMMA_GUIDES_V1: Record<string, LemmaGuide> = {
       {
         title: 'What happens as the angle flattens to $90^\\circ$ ($D_{4h}$)',
         explanation:
-          'Drag the angle slider from $109.5^\\circ$ ($T_d$) down to $90^\\circ$ ($D_{4h}$). The degenerate $e$ pair splits sharply as $d_{x^2-y^2}$ moves directly onto the ligand plane and shoots upward in energy, while $d_{z^2}$ drops. Exactly at $90^\\circ$, the **inversion center $i$ returns**, shutting off $p\\text{–}d$ mixing and suppressing pure $d\\text{–}d$ absorption intensity.',
+          'Drag the angle slider from $109.5^\\circ$ ($T_d$) down to $90^\\circ$ ($D_{4h}$). Because tetrahedral ligands sit at alternating cube corners, flattening pushes them onto the **$xy$ diagonals**. Therefore $d_{xy}$ points directly at the four ligands and shoots up to $+1.23\\,\\Delta_o$ (playing the role of $d_{x^2-y^2}$ in standard axis-aligned square-planar diagrams), while $d_{xz}, d_{yz}$ drop to $-0.51\\,\\Delta_o$. Exactly at $90^\\circ$, the **inversion center $i$ returns**, shutting off $p\\text{–}d$ mixing and suppressing pure $d\\text{–}d$ intensity.',
       },
     ],
     invariantsMath: [
@@ -369,7 +371,7 @@ const LEMMA_GUIDES_V1: Record<string, LemmaGuide> = {
         title: 'Taube’s inner-sphere bridging experiment',
         explanation:
           'Toggle the pathway to **Inner-Sphere**. In Taube’s Nobel-winning reaction, inert $[\\mathrm{Co(NH_3)_5Cl}]^{2+}$ meets labile $[\\mathrm{Cr(H_2O)_6}]^{2+}$. The $\\mathrm{Cl^-}$ bridges both metals inside $[(\\mathrm{NH_3)_5Co^{III}{-}Cl{-}Cr^{II}(H_2O)_5}]^{4+}$. After the electron transfers, **inert** $\\mathrm{Cr^{III}}$ traps the $\\mathrm{Cl^-}$ while **labile** $\\mathrm{Co^{II}}$ drops all five $\\mathrm{NH_3}$ ligands — proving $\\mathrm{Cl^-}$ transferred atomically.',
-        formula: '[\\mathrm{Co(NH_3)_5Cl}]^{2+} + [\\mathrm{Cr(H_2O)_6}]^{2+} \\xrightarrow{\\text{H}^+} [\\mathrm{Cr(H_2O)_5Cl}]^{2+} + [\\mathrm{Co(H_2O)_6}]^{2+} + 5\\mathrm{NH_4^+}',
+        formula: '[\\mathrm{Co(NH_3)_5Cl}]^{2+} + [\\mathrm{Cr(H_2O)_6}]^{2+} + 5\\,\\mathrm{H^+} + 5\\,\\mathrm{H_2O} \\longrightarrow [\\mathrm{Cr(H_2O)_5Cl}]^{2+} + [\\mathrm{Co(H_2O)_6}]^{2+} + 5\\,\\mathrm{NH_4^+}',
       },
     ],
     invariantsMath: [
@@ -394,4 +396,5 @@ const LEMMA_GUIDES_V1: Record<string, LemmaGuide> = {
 export const LEMMA_GUIDES: Record<string, LemmaGuide> = {
   ...LEMMA_GUIDES_V1,
   ...LEMMA_GUIDES_V2,
+  ...FOUNDATIONS_GUIDES,
 };

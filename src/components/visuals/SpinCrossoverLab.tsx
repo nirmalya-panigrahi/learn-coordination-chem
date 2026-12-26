@@ -68,6 +68,7 @@ export function SpinCrossoverLab({presetParams}: SpinCrossoverLabProps) {
   const [piEff, setPiEff] = useState<number>(
     typeof presetParams?.piEff === 'number' ? presetParams.piEff : 18000
   );
+  const [tempK, setTempK] = useState<number>(298);
 
   useEffect(() => {
     if (!presetParams) return;
@@ -76,7 +77,7 @@ export function SpinCrossoverLab({presetParams}: SpinCrossoverLabProps) {
     if (typeof presetParams.piEff === 'number') setPiEff(presetParams.piEff);
   }, [presetParams]);
 
-  const state = computeSpinConfiguration(dCount, deltaO, piEff);
+  const state = computeSpinConfiguration(dCount, deltaO, piEff, tempK);
   const egSlots = distributeElectrons(state.eg, 2);
   const t2gSlots = distributeElectrons(state.t2g, 3);
 
@@ -217,7 +218,7 @@ export function SpinCrossoverLab({presetParams}: SpinCrossoverLabProps) {
             </span>
             <span className="font-mono tabular-nums text-ink-muted">
               {state.hasCrossover
-                ? `High-spin Boltzmann pop. (298 K): ${(state.boltzmannHSFraction * 100).toFixed(1)}%`
+                ? `HS pop. (${tempK} K, incl. degeneracy & ΔS): ${(state.boltzmannHSFraction * 100).toFixed(1)}%`
                 : 'No spin crossover for this dⁿ configuration in Oh'}
             </span>
           </div>
@@ -292,6 +293,20 @@ export function SpinCrossoverLab({presetParams}: SpinCrossoverLabProps) {
           maxLabel="32,000"
         />
 
+        <SliderControl
+          id="temperature-slider"
+          label="Temperature ($T$, entropy-driven SCO)"
+          value={tempK}
+          min={80}
+          max={450}
+          step={5}
+          unit="K"
+          displayValue={`${tempK}`}
+          onChange={setTempK}
+          minLabel="80 K (LS)"
+          maxLabel="450 K (HS)"
+        />
+
         {/* Quick Real-World Presets */}
         <div>
           <p className="text-xs font-medium text-ink-subtle mb-2">Example Complexes</p>
@@ -328,12 +343,23 @@ export function SpinCrossoverLab({presetParams}: SpinCrossoverLabProps) {
             </span>
           </div>
           {state.hasCrossover && (
-            <div className="flex justify-between">
-              <span className="text-ink-muted">ΔE (LS − HS)</span>
-              <span className="font-mono font-semibold text-cobalt">
-                {(state.lsTotalCm1 - state.hsTotalCm1).toLocaleString()} cm⁻¹
-              </span>
-            </div>
+            <>
+              <div className="flex justify-between">
+                <span className="text-ink-muted">ΔE (LS − HS)</span>
+                <span className="font-mono font-semibold text-cobalt">
+                  {(state.lsTotalCm1 - state.hsTotalCm1).toLocaleString()} cm⁻¹
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-ink-muted">Degeneracy <MathFormula latex="g_{\mathrm{HS}}/g_{\mathrm{LS}}" /> · <MathFormula latex="\Delta S_{\mathrm{tot}}" /></span>
+                <span className="font-mono text-ink">
+                  {state.degeneracyRatio.toFixed(1)} · {state.deltaStotalJmolK.toFixed(1)} J/mol·K
+                </span>
+              </div>
+              <p className="text-[11px] text-ink-subtle leading-snug pt-0.5">
+                Includes electronic degeneracy and an illustrative vibrational entropy (ΔS_vib = {state.deltaSvibJmolK} J/mol·K).
+              </p>
+            </>
           )}
         </div>
       </div>

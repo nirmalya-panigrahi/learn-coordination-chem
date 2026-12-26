@@ -7,7 +7,7 @@ const SERIES_PRESETS = [
   {name: '[V(CO)₆]⁻', q: -1},
   {name: 'Cr(CO)₆', q: 0},
   {name: '[Mn(CO)₆]⁺', q: 1},
-  {name: 'd⁰ Limit', q: 3},
+  {name: '[Fe(CO)₆]²⁺', q: 2},
 ];
 
 export function BackbondingLab() {
@@ -16,8 +16,8 @@ export function BackbondingLab() {
 
   const state = computeBackbondingState(metalCharge, hapticity);
 
-  // Map nu(CO) [1600 .. 2200] onto horizontal IR spectrum x [44 .. 556]
-  const mapNu = (nu: number) => 44 + ((nu - 1600) / 600) * 512;
+  // Map nu(CO) [1600 .. 2300] onto horizontal IR spectrum x [44 .. 556]
+  const mapNu = (nu: number) => 44 + ((nu - 1600) / 700) * 512;
   const peakX = mapNu(state.nuCO);
   const freeCoX = mapNu(2143);
 
@@ -129,15 +129,17 @@ export function BackbondingLab() {
             {/* Band regions */}
             <rect x={mapNu(1620)} y="18" width={mapNu(1730) - mapNu(1620)} height="64" fill="#ffe4e6" fillOpacity="0.6" />
             <rect x={mapNu(1750)} y="18" width={mapNu(1860) - mapNu(1750)} height="64" fill="#fef3c7" fillOpacity="0.6" />
-            <rect x={mapNu(1860)} y="18" width={mapNu(2120) - mapNu(1860)} height="64" fill="#e0f2fe" fillOpacity="0.45" />
+            <rect x={mapNu(1860)} y="18" width={mapNu(2143) - mapNu(1860)} height="64" fill="#e0f2fe" fillOpacity="0.45" />
+            <rect x={mapNu(2143)} y="18" width={mapNu(2280) - mapNu(2143)} height="64" fill="#f3e8ff" fillOpacity="0.65" />
 
             <text x={(mapNu(1620) + mapNu(1730)) / 2} y="30" textAnchor="middle" className="fill-rose-800 text-[8.5px] font-mono">μ₃-CO</text>
             <text x={(mapNu(1750) + mapNu(1860)) / 2} y="30" textAnchor="middle" className="fill-amber-800 text-[8.5px] font-mono">μ₂-CO</text>
-            <text x={(mapNu(1860) + mapNu(2120)) / 2} y="30" textAnchor="middle" className="fill-sky-800 text-[8.5px] font-mono">Terminal CO</text>
+            <text x={(mapNu(1860) + mapNu(2143)) / 2} y="30" textAnchor="middle" className="fill-sky-800 text-[8.5px] font-mono">Terminal CO</text>
+            <text x={(mapNu(2143) + mapNu(2280)) / 2} y="30" textAnchor="middle" className="fill-purple-800 text-[8px] font-mono">Non-class.</text>
 
             {/* Axis */}
             <line x1="44" y1="82" x2="556" y2="82" stroke="#0f172a" strokeWidth="1.2" />
-            {[1600, 1700, 1800, 1900, 2000, 2100, 2200].map((v) => (
+            {[1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300].map((v) => (
               <g key={v}>
                 <line x1={mapNu(v)} y1="78" x2={mapNu(v)} y2="86" stroke="#475569" strokeWidth="1" />
                 <text x={mapNu(v)} y="99" textAnchor="middle" className="fill-slate-500 text-[9px] font-mono">{v}</text>
@@ -146,12 +148,17 @@ export function BackbondingLab() {
 
             {/* Free CO reference */}
             <line x1={freeCoX} y1="34" x2={freeCoX} y2="82" stroke="#64748b" strokeWidth="1.6" strokeDasharray="3 3" />
-            <text x={freeCoX - 4} y="44" textAnchor="end" className="fill-slate-600 text-[8.5px] font-mono">free CO</text>
+            <text x={freeCoX - 4} y="44" textAnchor="end" className="fill-slate-600 text-[8.5px] font-mono">free CO (2143)</text>
 
             {/* Active peak */}
-            <line x1={peakX} y1="22" x2={peakX} y2="82" stroke="#0369a1" strokeWidth="3.2" />
-            <circle cx={peakX} cy="22" r="4.5" fill="#0369a1" />
+            <line x1={peakX} y1="22" x2={peakX} y2="82" stroke={state.isNonClassical ? '#7e22ce' : '#0369a1'} strokeWidth="3.2" />
+            <circle cx={peakX} cy="22" r="4.5" fill={state.isNonClassical ? '#7e22ce' : '#0369a1'} />
           </svg>
+          {state.isNonClassical && (
+            <p className="text-[11px] text-purple-900 bg-purple-50 border border-purple-200 rounded-lg px-3 py-1.5 mt-2">
+              <strong>Non-classical carbonyl:</strong> negligible π* back-donation; σ-donation from weakly antibonding 5σ and electrostatic polarization push ν(CO) <em>above</em> free CO (2143 cm⁻¹).
+            </p>
+          )}
         </div>
       </div>
 
